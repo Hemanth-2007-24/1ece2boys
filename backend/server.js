@@ -10,26 +10,15 @@ require('dotenv').config();
 
 const app = express();
 const PORT = process.env.PORT || 10000;
-const JWT_SECRET = process.env.JWT_SECRET || 'ece2boys_secret_9988';
+const JWT_SECRET = process.env.JWT_SECRET || 'ece2boys_secret_key_123';
 
 // --- MIDDLEWARE ---
 app.use(express.json());
-app.use(cors());
+// CORS allows your Static site to talk to this Web Service
+app.use(cors()); 
 
-// --- SMART STATIC PATH DETECTION (Fixes ENOENT Error) ---
-let publicPath = path.join(__dirname, 'public'); 
-if (!fs.existsSync(path.join(publicPath, 'index.html'))) {
-    publicPath = path.join(__dirname, '../public'); 
-}
-if (!fs.existsSync(path.join(publicPath, 'index.html'))) {
-    publicPath = path.join(__dirname, '..'); 
-}
-
-console.log("📂 Server serving static files from:", publicPath);
-app.use(express.static(publicPath));
-
-// Ensure uploads folder exists
-const uploadsPath = path.join(__dirname, '../uploads');
+// --- UPLOADS DIRECTORY ---
+const uploadsPath = path.join(__dirname, 'uploads');
 if (!fs.existsSync(uploadsPath)) {
     fs.mkdirSync(uploadsPath, { recursive: true });
 }
@@ -85,20 +74,17 @@ app.post('/api/login', async (req, res) => {
     try {
         const { email, password } = req.body;
         const user = await User.findOne({ email });
-        
-        if (!user) return res.status(401).json({ error: "No user found with this email" });
-
-        const isMatch = await bcrypt.compare(password, user.password);
-        if (!isMatch) return res.status(401).json({ error: "Incorrect password" });
-
+        if (!user || !(await bcrypt.compare(password, user.password))) {
+            return res.status(401).json({ error: "Invalid credentials" });
+        }
         const token = jwt.sign({ userId: user._id }, JWT_SECRET, { expiresIn: '7d' });
         res.json({ token, user: { fullName: user.fullName, email: user.email } });
     } catch (err) {
-        res.status(500).json({ error: "Login failed on server" });
+        res.status(500).json({ error: "Login failed" });
     }
 });
 
-// 3. GET PROFILE (Protected)
+// 3. GET PROFILE
 app.get('/api/profile', async (req, res) => {
     try {
         const token = req.headers.authorization?.split(' ')[1];
@@ -111,16 +97,6 @@ app.get('/api/profile', async (req, res) => {
     }
 });
 
-// --- CATCH-ALL ROUTE ---
-app.get('*', (req, res) => {
-    const indexPath = path.join(publicPath, 'index.html');
-    if (fs.existsSync(indexPath)) {
-        res.sendFile(indexPath);
-    } else {
-        res.status(404).send("Error: index.html not found. Check public folder.");
-    }
-});
-
 app.listen(PORT, () => {
-    console.log(`🚀 Server running on port ${PORT}`);
+    console.log(`🚀 API Server running on port ${PORT}`);
 });
