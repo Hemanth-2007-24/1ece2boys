@@ -10,108 +10,85 @@ const app = express();
 
 // --- 1. MIDDLEWARE ---
 app.use(express.json());
-app.use(cors());
 
-// --- 2. SERVE FRONTEND FILES ---
-// This tells Express that your CSS, JS, and Images are in the /frontend folder
-// __dirname is the "backend" folder, ".." goes up to the root, "frontend" goes into the frontend folder
-app.use(express.static(path.join(__dirname, '..', 'frontend')));
+// IMPORTANT: This allows your frontend (ece2boys-1.onrender.com) 
+// to talk to this backend (1ece2boys.onrender.com)
+app.use(cors()); 
 
-// --- 3. MONGODB CONNECTION ---
-// Make sure you have MONGO_URI in your Render Environment Variables
+// --- 2. MONGODB CONNECTION ---
 const MONGO_URI = process.env.MONGO_URI; 
-const JWT_SECRET = process.env.JWT_SECRET || "ece2boys_secret_key_99";
-
-if (!MONGO_URI) {
-    console.error("❌ ERROR: MONGO_URI is not defined in environment variables!");
-}
+const JWT_SECRET = process.env.JWT_SECRET || "ece2boys_secret_123";
 
 mongoose.connect(MONGO_URI)
-    .then(() => console.log("✅ Successfully connected to MongoDB Atlas"))
+    .then(() => console.log("✅ Connected to MongoDB Atlas"))
     .catch(err => console.error("❌ MongoDB connection error:", err));
 
-// --- 4. USER DATABASE MODEL ---
+// --- 3. USER MODEL ---
 const userSchema = new mongoose.Schema({
     fullName: { type: String, required: true },
     email: { type: String, required: true, unique: true },
     password: { type: String, required: true },
     profilePic: { type: String, default: "https://cdn-icons-png.flaticon.com/512/149/149071.png" }
 });
-
 const User = mongoose.model('User', userSchema);
 
-// --- 5. AUTHENTICATION MIDDLEWARE ---
+// --- 4. AUTH MIDDLEWARE ---
 const authenticateToken = (req, res, next) => {
     const authHeader = req.headers['authorization'];
     const token = authHeader && authHeader.split(' ')[1];
-
-    if (!token) return res.status(401).json({ message: "No token provided" });
-
+    if (!token) return res.sendStatus(401);
     jwt.verify(token, JWT_SECRET, (err, user) => {
-        if (err) return res.status(403).json({ message: "Token invalid or expired" });
+        if (err) return res.sendStatus(403);
         req.user = user;
         next();
     });
 };
 
-// --- 6. API ROUTES ---
+// --- 5. API ROUTES ---
 
-// SIGNUP ROUTE
+// SIGNUP
 app.post('/api/signup', async (req, res) => {
     try {
         const { fullName, email, password } = req.body;
-        
         const existingUser = await User.findOne({ email });
-        if (existingUser) return res.status(400).json({ message: "Email already registered" });
+        if (existingUser) return res.status(400).json({ message: "User already exists" });
 
         const hashedPassword = await bcrypt.hash(password, 10);
         const newUser = new User({ fullName, email, password: hashedPassword });
-        
         await newUser.save();
-        res.status(201).json({ message: "Account created successfully" });
+        res.status(201).json({ message: "Signup successful" });
     } catch (error) {
-        res.status(500).json({ error: "Signup failed: " + error.message });
+        res.status(500).json({ message: "Server error during signup" });
     }
 });
 
-// LOGIN ROUTE
+// LOGIN
 app.post('/api/login', async (req, res) => {
     try {
         const { email, password } = req.body;
         const user = await User.findOne({ email });
-
         if (!user || !(await bcrypt.compare(password, user.password))) {
             return res.status(401).json({ message: "Invalid email or password" });
         }
-
-        // Create JWT Token
-        const token = jwt.sign({ id: user._id, email: user.email }, JWT_SECRET, { expiresIn: '24h' });
-        res.json({ token, message: "Login successful" });
+        const token = jwt.sign({ id: user._id }, JWT_SECRET, { expiresIn: '24h' });
+        res.json({ token });
     } catch (error) {
-        res.status(500).json({ error: "Login failed: " + error.message });
+        res.status(500).json({ message: "Server error during login" });
     }
 });
 
-// GET PROFILE ROUTE
+// PROFILE
 app.get('/api/profile', authenticateToken, async (req, res) => {
     try {
         const user = await User.findById(req.user.id).select('-password');
-        if (!user) return res.status(404).json({ message: "User not found" });
         res.json(user);
     } catch (error) {
-        res.status(500).json({ error: "Could not fetch profile" });
+        res.status(500).json({ message: "Error fetching profile" });
     }
 });
 
-// --- 7. CATCH-ALL ROUTE ---
-// If the user types any URL that isn't an API, send them the index.html
-app.get('*', (req, res) => {
-    res.sendFile(path.join(__dirname, '..', 'frontend', 'index.html'));
-});
-
-// --- 8. START SERVER ---
+// --- 6. START SERVER ---
 const PORT = process.env.PORT || 10000;
 app.listen(PORT, () => {
-    console.log(`🚀 Server is running on port ${PORT}`);
-    console.log(`📁 Serving frontend from: ${path.join(__dirname, '..', 'frontend')}`);
+    console.log(`🚀 Backend running on port ${PORT}`);
 });
