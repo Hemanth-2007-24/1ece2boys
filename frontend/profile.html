@@ -293,53 +293,68 @@ body {
     </div>
 
     <script>
-    document.addEventListener('DOMContentLoaded', function() {
-    const changePicBtn = document.getElementById('change-pic-btn');
+document.addEventListener('DOMContentLoaded', async function() {
+    const token = localStorage.getItem('token');
+    if (!token) {
+        window.location.href = 'index.html'; // Redirect if not logged in
+        return;
+    }
+
+    // 1. Fetch and Load User Data
+    const res = await fetch('/api/profile', {
+        headers: { 'Authorization': `Bearer ${token}` }
+    });
+    const user = await res.json();
+
+    document.getElementById('full-name').value = user.fullName || '';
+    document.getElementById('email').value = user.email || '';
+    document.getElementById('phone').value = user.phone || '';
+    document.getElementById('location').value = user.location || '';
+    document.querySelector('.user-name').innerText = user.fullName;
+    document.getElementById('profile-pic-preview').src = user.profilePic;
+
+    // 2. Handle Profile Picture Upload
     const fileInput = document.getElementById('file-input');
-    const profilePicPreview = document.getElementById('profile-pic-preview');
-    const profileForm = document.getElementById('profile-form');
+    fileInput.addEventListener('change', async (event) => {
+        const formData = new FormData();
+        formData.append('profilePic', event.target.files[0]);
 
-    // 1. Handle Profile Picture Change
-    changePicBtn.addEventListener('click', () => {
-        fileInput.click(); // Trigger the hidden file input
+        const uploadRes = await fetch('/api/upload', {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${token}` },
+            body: formData
+        });
+        const data = await uploadRes.json();
+        document.getElementById('profile-pic-preview').src = data.filePath;
     });
 
-    fileInput.addEventListener('change', (event) => {
-        const file = event.target.files[0];
-        if (file) {
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                // Set the src of the image to the new file
-                profilePicPreview.src = e.target.result;
-            }
-            reader.readAsDataURL(file);
-        }
+    // 3. Handle Form Save
+    document.getElementById('profile-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const updates = {
+            fullName: document.getElementById('full-name').value,
+            phone: document.getElementById('phone').value,
+            location: document.getElementById('location').value
+        };
+
+        const updateRes = await fetch('/api/profile', {
+            method: 'PUT',
+            headers: { 
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify(updates)
+        });
+
+        if(updateRes.ok) alert("Profile Updated!");
     });
+});
 
-
-    // 2. Handle Form Submission
-    profileForm.addEventListener('submit', (event) => {
-        event.preventDefault(); // Prevent the form from actually submitting
-
-        const saveButton = profileForm.querySelector('.btn-primary');
-        const originalButtonText = saveButton.innerHTML;
-
-        // Provide user feedback
-        saveButton.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
-        saveButton.disabled = true;
-
-        // Simulate a network request (e.g., saving to a database)
-        setTimeout(() => {
-            // Restore button to its original state
-            saveButton.innerHTML = originalButtonText;
-            saveButton.disabled = false;
-            
-            // Here you could show a success message
-            alert('Profile saved successfully!');
-
-        }, 1500); // 1.5-second delay
-    });
-});  
+// Logout function
+function logout() {
+    localStorage.removeItem('token');
+    window.location.href = 'index.html';
+}
   </script>
 </body>
 </html>
