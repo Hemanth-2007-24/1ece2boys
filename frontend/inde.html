@@ -214,7 +214,7 @@ main { flex: 1; }
 /* ANIMATIONS */
 @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 @keyframes spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-@keyframes spin-reverse { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+@keyframes spin-reverse { from { transform: rotate(360deg); } to { rotate: 0deg; } }
 @keyframes pulse-glow {
   0%,100% { box-shadow: 0 0 20px rgba(24,215,255,0.4), 0 0 40px rgba(24,215,255,0.2); }
   50% { box-shadow: 0 0 40px rgba(24,215,255,0.8), 0 0 80px rgba(24,215,255,0.4); }
@@ -334,6 +334,7 @@ function buildVoiceWidget(container, compact) {
       <div class="voice-status">
         <div class="voice-status-text blink" id="voice-status-${compact}">STANDBY MODE</div>
         <div class="voice-status-sub" id="voice-rec-${compact}">○ MICROPHONE INACTIVE</div>
+		<div id="live-subtitle-${compact}" style="font-size: 12px; margin-top: 10px; color: #F2C14E; min-height: 14px;"></div>
       </div>
 
       <div class="waveform" id="waveform-${compact}">
@@ -350,8 +351,12 @@ function buildVoiceWidget(container, compact) {
 }
 
 const voiceState = {};
+let mediaRecorder;
+let audioChunks = [];
+// API Key has been updated as per your request.
+const OPENROUTER_API_KEY = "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";
 
-function toggleVoice(id) {
+async function toggleVoice(id) {
   if (!voiceState[id]) voiceState[id] = { active: false, interval: null };
   const s = voiceState[id];
   s.active = !s.active;
@@ -361,23 +366,82 @@ function toggleVoice(id) {
   const rec = document.getElementById('voice-rec-' + id);
   const waveform = document.getElementById('waveform-' + id);
   const bars = waveform.querySelectorAll('.wave-bar');
+  const subtitleElement = document.getElementById('live-subtitle-' + id);
 
   if (s.active) {
-    btn.classList.add('active');
-    label.textContent = 'STOP';
-    const cmds =['ANALYZING VOICE COMMAND...','PROCESSING NEURAL SIGNAL...','DECODING AUDIO PATTERN...','VOICE RECOGNITION ACTIVE...'];
-    s.interval = setInterval(() => {
-      bars.forEach(b => { b.style.height = (0.1 + Math.random() * 0.9) * 48 + 'px'; b.style.boxShadow = '0 0 4px #18D7FF'; });
-      status.textContent = cmds[Math.floor(Math.random() * cmds.length)];
-    }, 120);
-    rec.textContent = '● REC ENABLED';
+    if (OPENROUTER_API_KEY === "YOUR_API_KEY_HERE" || !OPENROUTER_API_KEY) {
+        subtitleElement.textContent = "Please set your API key in the code.";
+        s.active = false; // Prevent activation
+        return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaRecorder = new MediaRecorder(stream);
+      mediaRecorder.ondataavailable = event => {
+        audioChunks.push(event.data);
+      };
+      mediaRecorder.onstop = async () => {
+        const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+        audioChunks = []; // Clear chunks for the next recording
+
+        const formData = new FormData();
+        formData.append("file", audioBlob, "audio.webm");
+        
+        subtitleElement.textContent = "Transcribing...";
+
+        try {
+          const response = await fetch("https://openrouter.ai/api/v1/audio/transcriptions", {
+            method: "POST",
+            headers: {
+              "Authorization": `Bearer ${OPENROUTER_API_KEY}`,
+            },
+            body: formData
+          });
+
+          if (!response.ok) {
+              const err = await response.json();
+              throw new Error(err.error.message);
+          }
+
+          const data = await response.json();
+          if (data.text) {
+            subtitleElement.textContent = `"${data.text}"`;
+          } else {
+            subtitleElement.textContent = "Could not transcribe audio.";
+          }
+        } catch (error) {
+          console.error("Error with OpenRouter API:", error);
+          subtitleElement.textContent = `Error: ${error.message}`;
+        }
+      };
+      mediaRecorder.start(3000); 
+
+      btn.classList.add('active');
+      label.textContent = 'STOP';
+      const cmds =['ANALYZING VOICE COMMAND...','PROCESSING NEURAL SIGNAL...','DECODING AUDIO PATTERN...','VOICE RECOGNITION ACTIVE...'];
+      s.interval = setInterval(() => {
+        bars.forEach(b => { b.style.height = (0.1 + Math.random() * 0.9) * 48 + 'px'; b.style.boxShadow = '0 0 4px #18D7FF'; });
+        status.textContent = cmds[Math.floor(Math.random() * cmds.length)];
+      }, 120);
+      rec.textContent = '● REC ENABLED';
+      subtitleElement.textContent = "Listening...";
+    } catch (error) {
+      console.error("Error accessing microphone:", error);
+      s.active = false;
+      subtitleElement.textContent = "Could not access microphone.";
+    }
   } else {
+    if (mediaRecorder && mediaRecorder.state !== "inactive") {
+      mediaRecorder.stop();
+      mediaRecorder.stream.getTracks().forEach(track => track.stop());
+    }
     btn.classList.remove('active');
     label.textContent = 'ACTIVATE';
-    clearInterval(s.interval);
+    if (s.interval) clearInterval(s.interval);
     bars.forEach(b => { b.style.height = '4px'; b.style.boxShadow = 'none'; });
     status.textContent = 'STANDBY MODE';
     rec.textContent = '○ MICROPHONE INACTIVE';
+    subtitleElement.textContent = "";
   }
 }
 
