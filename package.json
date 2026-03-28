@@ -1,8 +1,14 @@
 {
   "name": "ece2boys-farming",
   "version": "1.0.0",
+  "description": "Smart Field Monitor System",
+  "main": "backend/server.js",
   "scripts": {
-    "start": "node backend/server.js"
+    "start": "node backend/server.js",
+    "dev": "nodemon backend/server.js"
+  },
+  "engines": {
+    "node": ">=14.0.0"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
@@ -12,5 +18,8 @@
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.2.2",
     "multer": "^1.4.5-lts.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.0"
   }
 }
