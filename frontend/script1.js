@@ -1,5 +1,5 @@
-// --- MODAL CONTROL FUNCTIONS ---
-// These need to be outside DOMContentLoaded so the HTML onclick attributes can find them
+// --- 1. MODAL CONTROL FUNCTIONS ---
+// These are outside DOMContentLoaded so the HTML "onclick" can find them
 function showModal(type) {
     const overlay = document.getElementById('modal-overlay');
     const loginSection = document.getElementById('modal-login');
@@ -20,7 +20,7 @@ function closeModal() {
     document.getElementById('modal-overlay').style.display = 'none';
 }
 
-// Close modal if user clicks outside the white box
+// Close modal if user clicks outside the box
 window.onclick = function(event) {
     const overlay = document.getElementById('modal-overlay');
     if (event.target == overlay) {
@@ -28,55 +28,54 @@ window.onclick = function(event) {
     }
 }
 
-// --- MAIN LOGIC ---
+// --- 2. MAIN LOGIC ---
 document.addEventListener('DOMContentLoaded', async () => {
     const navLinks = document.getElementById('nav-links');
-    const heroBtn = document.getElementById('hero-btn'); // Matched to HTML id="hero-btn"
+    const heroBtn = document.getElementById('hero-btn');
     const token = localStorage.getItem('token');
 
-    // 1. UPDATE NAVBAR IF LOGGED IN
+    // A. CHECK IF USER IS LOGGED IN (Update Navbar)
     if (token) {
         try {
             const res = await fetch('/api/profile', {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
-            
+
             if (res.ok) {
                 const user = await res.json();
-                // Replace Login/Signup buttons with Profile Pic and Logout
+                // Change Login/Signup buttons to Profile Picture and Logout
                 navLinks.innerHTML = `
                     <a href="#features">Features</a>
                     <div style="display:flex; align-items:center; gap:15px; margin-left:15px;">
                         <img src="${user.profilePic || 'https://via.placeholder.com/40'}" 
-                             onclick="window.location.href='profile.html'" 
-                             style="width:40px; height:40px; border-radius:50%; border:2px solid #14b8a6; cursor:pointer; object-fit:cover;">
+                             style="width:40px; height:40px; border-radius:50%; border:2px solid #14b8a6; cursor:pointer; object-fit:cover;"
+                             title="${user.fullName}">
                         <button onclick="logout()" class="btn-outline" style="border-color:#ff4444; color:#ff4444; padding: 5px 10px;">Logout</button>
                     </div>
                 `;
                 
-                // Change Hero Button behavior
+                // Change Hero Button to go to a dashboard/profile
                 if (heroBtn) {
-                    heroBtn.innerText = "Go to Dashboard";
-                    heroBtn.onclick = () => window.location.href = 'profile.html';
+                    heroBtn.innerText = "View Dashboard";
+                    heroBtn.onclick = () => alert("Dashboard coming soon!");
                 }
             } else {
-                // If token is invalid/expired, clear it
-                localStorage.removeItem('token');
+                localStorage.removeItem('token'); // Token expired or invalid
             }
-        } catch (e) { 
-            console.log("Profile load failed. Might be running locally without a server."); 
+        } catch (err) {
+            console.log("Not logged in or server unreachable.");
         }
     }
 
-    // 2. LOGIN LOGIC
-    const loginSubmit = document.getElementById('login-btn'); // Matched to HTML id="login-btn"
+    // B. LOGIN LOGIC
+    const loginSubmit = document.getElementById('login-btn');
     if (loginSubmit) {
         loginSubmit.onclick = async () => {
-            const email = document.getElementById('l-email').value; // Matched to HTML id="l-email"
-            const password = document.getElementById('l-pass').value; // Matched to HTML id="l-pass"
+            const email = document.getElementById('l-email').value;
+            const password = document.getElementById('l-pass').value;
 
             if (!email || !password) {
-                alert("Please fill in all fields");
+                alert("Please enter both email and password.");
                 return;
             }
 
@@ -87,29 +86,31 @@ document.addEventListener('DOMContentLoaded', async () => {
                     body: JSON.stringify({ email, password })
                 });
 
+                const data = await res.json();
+
                 if (res.ok) {
-                    const data = await res.json();
                     localStorage.setItem('token', data.token);
-                    window.location.reload(); // Refresh to update UI
-                } else { 
-                    alert("Login failed: Invalid credentials"); 
+                    window.location.reload(); // Refresh to show logged-in state
+                } else {
+                    alert(data.message || "Login failed. Check your credentials.");
                 }
             } catch (err) {
+                console.error("Login error:", err);
                 alert("Server error. Make sure your backend is running!");
             }
         };
     }
 
-    // 3. SIGNUP LOGIC
-    const signupSubmit = document.getElementById('signup-btn'); // Matched to HTML id="signup-btn"
+    // C. SIGNUP LOGIC
+    const signupSubmit = document.getElementById('signup-btn');
     if (signupSubmit) {
         signupSubmit.onclick = async () => {
-            const fullName = document.getElementById('s-name').value; // Matched to HTML id="s-name"
-            const email = document.getElementById('s-email').value;    // Matched to HTML id="s-email"
-            const password = document.getElementById('s-pass').value; // Matched to HTML id="s-pass"
+            const fullName = document.getElementById('s-name').value;
+            const email = document.getElementById('s-email').value;
+            const password = document.getElementById('s-pass').value;
 
             if (!fullName || !email || !password) {
-                alert("Please fill in all fields");
+                alert("Please fill in all fields.");
                 return;
             }
 
@@ -120,20 +121,24 @@ document.addEventListener('DOMContentLoaded', async () => {
                     body: JSON.stringify({ fullName, email, password })
                 });
 
-                if (res.ok) { 
-                    alert("Signup Success! Now Login."); 
-                    showModal('login'); 
+                const data = await res.json();
+
+                if (res.ok) {
+                    alert("Signup Success! You can now log in.");
+                    showModal('login');
                 } else {
-                    alert("Signup failed. User might already exist.");
+                    alert(data.message || "Signup failed. Email might already be in use.");
                 }
             } catch (err) {
-                alert("Server error. Make sure your backend is running!");
+                console.error("Signup error:", err);
+                alert("Server error. Could not connect to backend.");
             }
         };
     }
 });
 
-function logout() { 
-    localStorage.removeItem('token'); 
-    window.location.reload(); 
+// --- 3. LOGOUT FUNCTION ---
+function logout() {
+    localStorage.removeItem('token');
+    window.location.reload();
 }
