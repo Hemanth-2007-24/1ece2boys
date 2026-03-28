@@ -10,29 +10,25 @@ require('dotenv').config();
 
 const app = express();
 const PORT = process.env.PORT || 10000;
-const JWT_SECRET = process.env.JWT_SECRET || 'your_super_secret_key_123';
+const JWT_SECRET = process.env.JWT_SECRET || 'ece2boys_secret_9988';
 
 // --- MIDDLEWARE ---
 app.use(express.json());
 app.use(cors());
 
-// --- SMART STATIC PATH DETECTION ---
-// This part finds your index.html automatically
-let publicPath = path.join(__dirname, 'public'); // Try inside backend/ first
-
+// --- SMART STATIC PATH DETECTION (Fixes ENOENT Error) ---
+let publicPath = path.join(__dirname, 'public'); 
 if (!fs.existsSync(path.join(publicPath, 'index.html'))) {
-    publicPath = path.join(__dirname, '../public'); // Try outside backend/ next
+    publicPath = path.join(__dirname, '../public'); 
 }
-
-// Check one more time, maybe it's just in the root folder?
 if (!fs.existsSync(path.join(publicPath, 'index.html'))) {
     publicPath = path.join(__dirname, '..'); 
 }
 
-console.log("📂 Server is looking for HTML files in:", publicPath);
+console.log("📂 Server serving static files from:", publicPath);
 app.use(express.static(publicPath));
 
-// Ensure the uploads folder exists for profile pictures
+// Ensure uploads folder exists
 const uploadsPath = path.join(__dirname, '../uploads');
 if (!fs.existsSync(uploadsPath)) {
     fs.mkdirSync(uploadsPath, { recursive: true });
@@ -89,17 +85,20 @@ app.post('/api/login', async (req, res) => {
     try {
         const { email, password } = req.body;
         const user = await User.findOne({ email });
-        if (!user || !(await bcrypt.compare(password, user.password))) {
-            return res.status(401).json({ error: "Invalid credentials" });
-        }
+        
+        if (!user) return res.status(401).json({ error: "No user found with this email" });
+
+        const isMatch = await bcrypt.compare(password, user.password);
+        if (!isMatch) return res.status(401).json({ error: "Incorrect password" });
+
         const token = jwt.sign({ userId: user._id }, JWT_SECRET, { expiresIn: '7d' });
         res.json({ token, user: { fullName: user.fullName, email: user.email } });
     } catch (err) {
-        res.status(500).json({ error: "Login failed" });
+        res.status(500).json({ error: "Login failed on server" });
     }
 });
 
-// 3. GET PROFILE
+// 3. GET PROFILE (Protected)
 app.get('/api/profile', async (req, res) => {
     try {
         const token = req.headers.authorization?.split(' ')[1];
@@ -113,16 +112,15 @@ app.get('/api/profile', async (req, res) => {
 });
 
 // --- CATCH-ALL ROUTE ---
-// If the user refreshes the page or visits a link directly, serve index.html
 app.get('*', (req, res) => {
     const indexPath = path.join(publicPath, 'index.html');
     if (fs.existsSync(indexPath)) {
         res.sendFile(indexPath);
     } else {
-        res.status(404).send("Error: index.html not found. Check if your folder is named 'public' (lowercase).");
+        res.status(404).send("Error: index.html not found. Check public folder.");
     }
 });
 
 app.listen(PORT, () => {
-    console.log(`🚀 Server is running on port ${PORT}`);
+    console.log(`🚀 Server running on port ${PORT}`);
 });
