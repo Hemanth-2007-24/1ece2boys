@@ -11,16 +11,12 @@ services:
 
   # --- THE FRONTEND (Static HTML/CSS/JS) ---
   - type: static
-    name: o4d-frontend
+    name: frontend
     plan: free
-    repo: https://github.com/Hemanth-2007-24/o4dhome
+    repo: https://github.com/Hemanth-2007-24/1ece2boys
     rootDir: frontend
     routes:
-      # Forward any request starting with /api to your backend service
-      - type: rewrite
-        source: /api/*
-        destination: https://smart-irrigation-node.onrender.com/api/*
-      # Ensures direct navigation and fallbacks point to index.html
+   
       - type: rewrite
         source: /*
         destination: /index.html
