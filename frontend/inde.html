@@ -240,6 +240,11 @@ main { flex: 1; }
       </div>
     </div>
     <nav>
+      <!-- THIS LINKS BACK TO index.html -->
+      <button class="nav-btn" onclick="window.location.href='/index.html'" style="color: #F2C14E; border-color: #F2C14E; margin-right: 15px;">
+        ⬅ IRRIGATION DASHBOARD
+      </button>
+
       <button class="nav-btn active" onclick="navigate('home')" id="nav-home">HOME</button>
       <button class="nav-btn" onclick="navigate('sensors')" id="nav-sensors">SENSOR DASHBOARD</button>
       <button class="nav-btn" onclick="navigate('voice')" id="nav-voice">AI VOICE INTERFACE</button>
@@ -289,7 +294,7 @@ main { flex: 1; }
 // ─── NAVIGATION ────────────────────────────────────────────────
 function navigate(page) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.nav-btn:not([onclick*="window.location"])').forEach(b => b.classList.remove('active'));
   document.getElementById('page-' + page).classList.add('active');
   document.getElementById('nav-' + page).classList.add('active');
 }
@@ -576,6 +581,6 @@ fetchWeather();
 setInterval(tickSensors, 3000);
 setInterval(fetchWeather, 5000);
 
-</script>
+  </script>
 </body>
 </html>

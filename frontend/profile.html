@@ -115,6 +115,7 @@ body {
     margin-top: 0;
     font-size: 2em;
     color: #fff;
+    margin-bottom: 5px;
 }
 
 .form-group {
@@ -247,6 +248,12 @@ body {
         <!-- Main Content Section -->
         <main class="profile-main">
             <h2>Account Settings</h2>
+
+            <!-- ADDED BACK BUTTON LINKING TO INDEX.HTML -->
+            <button type="button" class="btn btn-secondary" onclick="window.location.href='/index.html'" style="margin-top: 10px; margin-bottom: 25px; background: transparent; border: 1px solid var(--primary-color); color: var(--primary-color);">
+                <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+            </button>
+
             <form id="profile-form">
                 <div class="form-group">
                     <label for="full-name">Full Name</label>
