@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AgroSync - Smart Field Monitor</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="logo">🌾 AgroSync</div>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#arduino">Arduino</a>
+      <a href="#pricing">Pricing</a>
+      <button class="btn-outline" onclick="showModal('login')">Login</button>
+      <button class="btn-primary" onclick="showModal('signup')">Sign Up</button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hex-grid"></div>
+    <div class="hero-content">
+      <h1>Smart Farming<br/><span class="glow">Starts Here</span></h1>
+      <p>Monitor your fields in real-time. Control pumps remotely. Connect your Arduino Uno.</p>
+      <button class="btn-primary large" onclick="showModal('signup')">Get Started Free</button>
+    </div>
+    <div class="cards-3d">
+      <div class="card float-1">☀️ Sunlight<br/><strong>87%</strong></div>
+      <div class="card float-2">💧 Moisture<br/><strong>62%</strong></div>
+      <div class="card float-3">⚙️ Pump<br/><strong>ON</strong></div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features" id="features">
+    <h2>What AgroSync Does</h2>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="icon">☀️</div>
+        <h3>Sunlight Tracking</h3>
+        <p>Real-time light intensity from your field sensor, updated every second.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">💧</div>
+        <h3>Water Management</h3>
+        <p>Monitor soil moisture levels and automate irrigation triggers.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">⚙️</div>
+        <h3>Pump Control</h3>
+        <p>Toggle your water pump on/off directly from the dashboard.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">📡</div>
+        <h3>Arduino Uno Integration</h3>
+        <p>Connect your Arduino via USB Serial. No cloud middleman needed.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ARDUINO SECTION -->
+  <section class="arduino-section" id="arduino">
+    <h2>Arduino Uno Setup</h2>
+    <p class="subtitle">Upload this sketch to your Arduino, then connect via the dashboard.</p>
+    <div class="code-block">
+      <div class="code-header">
+        <span>agrosync.ino</span>
+        <button onclick="copyCode('arduino-code')">Copy</button>
+      </div>
+      <pre id="arduino-code">
+// AgroSync Arduino Sketch
+const int pumpPin = 7;
+const int lightPin = A0;
+const int moisturePin = A1;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(pumpPin, OUTPUT);
+  digitalWrite(pumpPin, LOW);
+}
+
+void loop() {
+  int light = analogRead(lightPin);
+  int moisture = analogRead(moisturePin);
+
+  Serial.print("L:");
+  Serial.print(light);
+  Serial.print(",M:");
+  Serial.print(moisture);
+  Serial.print(",P:");
+  Serial.println(digitalRead(pumpPin));
+
+  if (Serial.available()) {
+    char cmd = Serial.read();
+    if (cmd == '1') digitalWrite(pumpPin, HIGH);
+    if (cmd == '0') digitalWrite(pumpPin, LOW);
+  }
+
+  delay(1000);
+}
+      </pre>
+    </div>
+  </section>
+
+  <!-- JS WEB SERIAL -->
+  <section class="code-section" id="code-prompts">
+    <h2>Web Serial API (JavaScript)</h2>
+    <p class="subtitle">Use this in your browser to connect to the Arduino.</p>
+    <div class="code-block">
+      <div class="code-header">
+        <span>serial.js</span>
+        <button onclick="copyCode('js-code')">Copy</button>
+      </div>
+      <pre id="js-code">
+let port, reader, writer;
+
+async function connectArduino() {
+  port = await navigator.serial.requestPort();
+  await port.open({ baudRate: 9600 });
+
+  const decoder = new TextDecoderStream();
+  port.readable.pipeTo(decoder.writable);
+  reader = decoder.readable.getReader();
+
+  const encoder = new TextEncoderStream();
+  encoder.readable.pipeTo(port.writable);
+  writer = encoder.writable.getWriter();
+
+  readLoop();
+}
+
+async function readLoop() {
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    parseData(value.trim());
+  }
+}
+
+function parseData(raw) {
+  // raw format: L:512,M:300,P:0
+  const parts = raw.split(',');
+  parts.forEach(part => {
+    const [key, val] = part.split(':');
+    if (key === 'L') document.getElementById('light-val').textContent = val;
+    if (key === 'M') document.getElementById('moisture-val').textContent = val;
+    if (key === 'P') document.getElementById('pump-status').textContent = val === '1' ? 'ON' : 'OFF';
+  });
+}
+
+async function togglePump(state) {
+  await writer.write(state ? '1' : '0');
+}
+      </pre>
+    </div>
+  </section>
+
+  <!-- CSS SECTION -->
+  <section class="code-section">
+    <h2>CSS Starter (Cyber Bunker Theme)</h2>
+    <div class="code-block">
+      <div class="code-header">
+        <span>style.css</span>
+        <button onclick="copyCode('css-code')">Copy</button>
+      </div>
+      <pre id="css-code">
+:root {
+  --bg: #0a0f1a;
+  --surface: #0d1b2e;
+  --mint: #2EE6B3;
+  --green: #27D97E;
+  --text: #c8d8e8;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Rajdhani', sans-serif;
+}
+
+h1, h2, h3 {
+  font-family: 'Orbitron', monospace;
+}
+
+.glow {
+  color: var(--mint);
+  text-shadow: 0 0 20px var(--mint);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--mint), var(--green));
+  color: #0a0f1a;
+  border: none;
+  padding: 10px 24px;
+  border-radius: 6px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: 'Orbitron', monospace;
+  transition: opacity 0.2s;
+}
+
+.btn-primary:hover { opacity: 0.85; }
+
+.btn-outline {
+  background: transparent;
+  color: var(--mint);
+  border: 1px solid var(--mint);
+  padding: 10px 24px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: 'Orbitron', monospace;
+  transition: background 0.2s;
+}
+
+.btn-outline:hover { background: rgba(46,230,179,0.1); }
+      </pre>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section class="pricing" id="pricing">
+    <h2>Pricing</h2>
+    <div class="pricing-grid">
+      <div class="pricing-card">
+        <h3>Free</h3>
+        <p class="price">$0/mo</p>
+        <ul>
+          <li>1 Arduino device</li>
+          <li>Sensor monitoring</li>
+          <li>Manual pump control</li>
+        </ul>
+        <button class="btn-outline" onclick="showModal('signup')">Get Started</button>
+      </div>
+      <div class="pricing-card featured">
+        <h3>Pro</h3>
+        <p class="price">$9/mo</p>
+        <ul>
+          <li>5 devices</li>
+          <li>Automation rules</li>
+          <li>Data history & export</li>
+          <li>SMS alerts</li>
+        </ul>
+        <button class="btn-primary" onclick="showModal('signup')">Go Pro</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>© 2026 AgroSync · Built for Farmers · Powered by Arduino</p>
+  </footer>
+
+  <!-- MODAL -->
+  <div class="modal-overlay" id="modal-overlay" onclick="closeModal()">
+    <div class="modal" onclick="event.stopPropagation()">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div id="modal-login">
+        <h2>Login</h2>
+        <input type="email" placeholder="Email" />
+        <input type="password" placeholder="Password" />
+        <button class="btn-primary">Login</button>
+        <p>No account? <a href="#" onclick="showModal('signup')">Sign Up</a></p>
+      </div>
+      <div id="modal-signup" style="display:none">
+        <h2>Sign Up</h2>
+        <input type="text" placeholder="Full Name" />
+        <input type="email" placeholder="Email" />
+        <input type="password" placeholder="Password" />
+        <button class="btn-primary">Create Account</button>
+        <p>Have an account? <a href="#" onclick="showModal('login')">Login</a></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
