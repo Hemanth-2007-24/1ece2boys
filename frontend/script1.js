@@ -1,90 +1,63 @@
-// 1. SET YOUR BACKEND URL HERE
-// Change this to the URL of your Render Web Service (not the static site)
-const BACKEND_URL = "https://oneece2boys.onrender.com"; 
+document.addEventListener('DOMContentLoaded', async () => {
+    const navLinks = document.getElementById('nav-links');
+    const heroBtn = document.getElementById('hero-action-btn');
+    const token = localStorage.getItem('token');
 
-document.addEventListener('DOMContentLoaded', () => {
-    
-    // UI: Hex grid background
-    const hexGrid = document.querySelector('.hex-grid');
-    if (hexGrid) {
-        for (let i = 0; i < 40; i++) {
-            const hex = document.createElement('div');
-            hex.className = 'hex';
-            hexGrid.appendChild(hex);
-        }
+    // 1. UPDATE NAVBAR IF LOGGED IN
+    if (token) {
+        try {
+            const res = await fetch('/api/profile', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (res.ok) {
+                const user = await res.json();
+                navLinks.innerHTML = `
+                    <a href="#features">Features</a>
+                    <div style="display:flex; align-items:center; gap:10px; margin-left:15px;">
+                        <img src="${user.profilePic}" onclick="window.location.href='profile.html'" 
+                             style="width:40px; height:40px; border-radius:50%; border:2px solid #14b8a6; cursor:pointer; object-fit:cover;">
+                        <button onclick="logout()" style="background:none; border:none; color:#ff4444; cursor:pointer; font-weight:bold;">Logout</button>
+                    </div>
+                `;
+                if (heroBtn) {
+                    heroBtn.innerText = "Go to Dashboard";
+                    heroBtn.onclick = () => window.location.href = 'profile.html';
+                }
+            }
+        } catch (e) { console.log("Profile load failed"); }
     }
 
-    // UI: Modal controls
-    const modalOverlay = document.getElementById('modal-overlay');
-    const loginSection = document.getElementById('modal-login');
-    const signupSection = document.getElementById('modal-signup');
-
-    window.showModal = function(type) {
-        modalOverlay.style.display = 'flex';
-        if (type === 'login') {
-            loginSection.style.display = 'block';
-            signupSection.style.display = 'none';
-        } else {
-            loginSection.style.display = 'none';
-            signupSection.style.display = 'block';
-        }
-    };
-
-    window.closeModal = function() {
-        modalOverlay.style.display = 'none';
-    };
-
-    // --- SIGNUP LOGIC ---
-    const signupBtn = signupSection.querySelector('.btn-primary');
-    signupBtn.onclick = async () => {
-        const fullName = signupSection.querySelector('input[placeholder="Full Name"]').value;
-        const email = signupSection.querySelector('input[placeholder="Email"]').value;
-        const password = signupSection.querySelector('input[placeholder="Password"]').value;
-
-        try {
-            const res = await fetch(`${BACKEND_URL}/api/signup`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ fullName, email, password })
-            });
+    // 2. LOGIN LOGIC
+    const loginSubmit = document.getElementById('login-submit-btn');
+    if(loginSubmit) loginSubmit.onclick = async () => {
+        const email = document.getElementById('login-email').value;
+        const password = document.getElementById('login-password').value;
+        const res = await fetch('/api/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+        });
+        if (res.ok) {
             const data = await res.json();
-            if (res.ok) {
-                alert("Signup Success! Now please login.");
-                showModal('login');
-            } else {
-                alert("Signup Error: " + data.error);
-            }
-        } catch (err) {
-            console.error("Signup Fetch Error:", err);
-            alert("Connection Error. Check if backend is awake.");
-        }
+            localStorage.setItem('token', data.token);
+            window.location.href = '/';
+        } else { alert("Login failed"); }
     };
 
-    // --- LOGIN LOGIC ---
-    const loginBtn = loginSection.querySelector('.btn-primary');
-    loginBtn.onclick = async () => {
-        const email = loginSection.querySelector('input[placeholder="Email"]').value;
-        const password = loginSection.querySelector('input[placeholder="Password"]').value;
-
-        try {
-            const res = await fetch(`${BACKEND_URL}/api/login`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email, password })
-            });
-
-            const data = await res.json();
-
-            if (res.ok) {
-                // Success: Save token and Redirect
-                localStorage.setItem('token', data.token);
-                window.location.href = 'profile.html';
-            } else {
-                alert("Login Error: " + data.error);
-            }
-        } catch (err) {
-            console.error("Login Error:", err);
-            alert("Failed to connect to backend server.");
-        }
+    // 3. SIGNUP LOGIC
+    const signupSubmit = document.getElementById('signup-submit-btn');
+    if(signupSubmit) signupSubmit.onclick = async () => {
+        const fullName = document.getElementById('signup-name').value;
+        const email = document.getElementById('signup-email').value;
+        const password = document.getElementById('signup-password').value;
+        const res = await fetch('/api/signup', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ fullName, email, password })
+        });
+        if (res.ok) { alert("Signup Success! Now Login."); showModal('login'); }
     };
 });
+
+function logout() { localStorage.removeItem('token'); window.location.reload(); }
+// (Keep your showModal and closeModal functions here)

@@ -4,169 +4,151 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const multer = require('multer');
 const path = require('path');
-const cors = require('cors');
 const fs = require('fs');
-require('dotenv').config();
+const cors = require('cors'); // Keep for flexibility, though not strictly needed in unified
 
 const app = express();
 
-// Render uses port 10000 by default
+// 1. CONFIGURATION
 const PORT = process.env.PORT || 10000;
+const JWT_SECRET = 'ece2boys_unified_master_key_2024';
+const MONGO_URI = "mongodb+srv://ahacks1ece2boys:ahacks1ece2boys@cluster0.8ecy7xk.mongodb.net/farmingDB?retryWrites=true&w=majority";
 
-// This secret signs your login tokens. 
-// Best practice: Set this in Render's "Environment Variables" tab.
-const JWT_SECRET = process.env.JWT_SECRET || 'ece2boys_super_secret_key_9988';
+// 2. MIDDLEWARE
+app.use(express.json());
+app.use(cors()); // Allows cross-origin if you ever test from different domains
 
-// --- 1. CORS CONFIGURATION (CRITICAL) ---
-// This allows your separate Static Site to talk to this Web Service API
-app.use(cors({
-    origin: "*", // Allows any frontend to connect. You can change this to your static site URL later.
-    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"] // MUST include Authorization for profile access
-}));
+// 3. STORAGE & STATIC FILES
+// Serve the 'public' folder where index.html, script1.js, etc. live
+const publicPath = path.join(__dirname, '../public');
+app.use(express.static(publicPath));
 
-// Handle Pre-flight OPTIONS requests
-app.options('*', cors());
-
-// --- 2. MIDDLEWARE ---
-app.use(express.json()); // Parses incoming JSON data
-
-// --- 3. UPLOADS DIRECTORY SETUP ---
-// This ensures the "uploads" folder exists on the server to store profile pictures
-const uploadsPath = path.join(__dirname, 'uploads');
+// Setup Uploads folder for profile pictures
+const uploadsPath = path.join(__dirname, '../uploads');
 if (!fs.existsSync(uploadsPath)) {
     fs.mkdirSync(uploadsPath, { recursive: true });
 }
-// Serves the images so the frontend can display them (e.g., https://yoursite.com/uploads/img.jpg)
 app.use('/uploads', express.static(uploadsPath));
 
-// --- 4. MONGODB CONNECTION ---
-const MONGO_URI = "mongodb+srv://ahacks1ece2boys:ahacks1ece2boys@cluster0.8ecy7xk.mongodb.net/farmingDB?retryWrites=true&w=majority";
-
+// 4. MONGODB CONNECTION
 mongoose.connect(MONGO_URI)
     .then(() => console.log("✅ MongoDB Connected Successfully"))
     .catch(err => console.error("❌ MongoDB Connection Error:", err));
 
-// --- 5. USER DATABASE SCHEMA ---
+// 5. USER SCHEMA & MODEL
 const UserSchema = new mongoose.Schema({
     fullName: { type: String, required: true },
     email: { type: String, required: true, unique: true },
     password: { type: String, required: true },
     phone: { type: String, default: "" },
     location: { type: String, default: "" },
-    profilePic: { type: String, default: 'https://i.pravatar.cc/150' }
+    profilePic: { type: String, default: 'https://ui-avatars.com/api/?name=User&background=14b8a6&color=fff' }
 });
 const User = mongoose.model('User', UserSchema);
 
-// --- 6. MULTER SETUP (FOR IMAGE UPLOADS) ---
+// 6. MULTER CONFIG (FOR IMAGE UPLOADS)
 const storage = multer.diskStorage({
-    destination: uploadsPath,
+    destination: (req, file, cb) => {
+        cb(null, uploadsPath);
+    },
     filename: (req, file, cb) => {
         cb(null, 'profile-' + Date.now() + path.extname(file.originalname));
     }
 });
 const upload = multer({ storage });
 
-// --- 7. API ROUTES ---
+// 7. API ROUTES
 
-// A. USER SIGNUP
+// --- SIGNUP ---
 app.post('/api/signup', async (req, res) => {
     try {
         const { fullName, email, password } = req.body;
-        
-        // Check if user already exists
-        const existingUser = await User.findOne({ email });
-        if (existingUser) return res.status(400).json({ error: "Email already registered" });
+        const exists = await User.findOne({ email });
+        if (exists) return res.status(400).json({ error: "Email already registered" });
 
-        // Securely hash the password
         const hashedPassword = await bcrypt.hash(password, 10);
-        
         const newUser = new User({ fullName, email, password: hashedPassword });
         await newUser.save();
-        
-        res.status(201).json({ message: "User created successfully" });
+        res.status(201).json({ message: "User created" });
     } catch (err) {
-        console.error("Signup Error:", err);
-        res.status(500).json({ error: "Server error during signup" });
+        res.status(500).json({ error: "Signup error" });
     }
 });
 
-// B. USER LOGIN
+// --- LOGIN ---
 app.post('/api/login', async (req, res) => {
     try {
         const { email, password } = req.body;
-        
         const user = await User.findOne({ email });
-        if (!user) return res.status(401).json({ error: "User not found" });
+        if (!user) return res.status(401).json({ error: "Invalid credentials" });
 
         const isMatch = await bcrypt.compare(password, user.password);
-        if (!isMatch) return res.status(401).json({ error: "Invalid password" });
+        if (!isMatch) return res.status(401).json({ error: "Invalid credentials" });
 
-        // Create a JWT Token valid for 7 days
         const token = jwt.sign({ userId: user._id }, JWT_SECRET, { expiresIn: '7d' });
-        
-        res.json({ 
-            token, 
-            user: { fullName: user.fullName, email: user.email } 
-        });
+        res.json({ token, user: { fullName: user.fullName } });
     } catch (err) {
-        console.error("Login Error:", err);
-        res.status(500).json({ error: "Server error during login" });
+        res.status(500).json({ error: "Login error" });
     }
 });
 
-// C. GET PROFILE (Protected Route)
+// --- GET PROFILE ---
 app.get('/api/profile', async (req, res) => {
     try {
         const token = req.headers.authorization?.split(' ')[1];
-        if (!token) return res.status(401).json({ error: "No token, authorization denied" });
+        if (!token) return res.status(401).json({ error: "Unauthorized" });
 
         const decoded = jwt.verify(token, JWT_SECRET);
         const user = await User.findById(decoded.userId).select('-password');
-        
-        if (!user) return res.status(404).json({ error: "User not found" });
         res.json(user);
     } catch (err) {
-        res.status(401).json({ error: "Token is not valid" });
+        res.status(401).json({ error: "Invalid token" });
     }
 });
 
-// D. UPDATE PROFILE (Protected Route)
+// --- UPDATE PROFILE (Text Data) ---
 app.put('/api/profile', async (req, res) => {
     try {
         const token = req.headers.authorization?.split(' ')[1];
         const decoded = jwt.verify(token, JWT_SECRET);
         
         const { fullName, phone, location } = req.body;
-        const user = await User.findByIdAndUpdate(
+        const updatedUser = await User.findByIdAndUpdate(
             decoded.userId, 
             { fullName, phone, location }, 
             { new: true }
         ).select('-password');
         
-        res.json(user);
+        res.json(updatedUser);
     } catch (err) {
-        res.status(500).json({ error: "Failed to update profile" });
+        res.status(500).json({ error: "Update failed" });
     }
 });
 
-// E. UPLOAD PROFILE PICTURE (Protected Route)
+// --- UPLOAD PROFILE PICTURE ---
 app.post('/api/upload', upload.single('profilePic'), async (req, res) => {
     try {
         const token = req.headers.authorization?.split(' ')[1];
+        if (!token) return res.status(401).json({ error: "Unauthorized" });
+
         const decoded = jwt.verify(token, JWT_SECRET);
-        
+        // We store the relative path for the frontend to use
         const picPath = `/uploads/${req.file.filename}`;
-        await User.findByIdAndUpdate(decoded.userId, { profilePic: picPath });
         
+        await User.findByIdAndUpdate(decoded.userId, { profilePic: picPath });
         res.json({ filePath: picPath });
     } catch (err) {
-        res.status(500).json({ error: "Upload failed" });
+        res.status(500).json({ error: "Image upload failed" });
     }
 });
 
-// --- 8. START THE SERVER ---
+// 8. CATCH-ALL ROUTE (MUST BE LAST)
+// This serves index.html for any route not defined above (helps with refreshing)
+app.get('*', (req, res) => {
+    res.sendFile(path.join(publicPath, 'index.html'));
+});
+
+// 9. START SERVER
 app.listen(PORT, () => {
-    console.log(`🚀 API Service running on port ${PORT}`);
-    console.log(`📡 CORS enabled for cross-origin requests`);
+    console.log(`🚀 Unified Server is running on port ${PORT}`);
 });

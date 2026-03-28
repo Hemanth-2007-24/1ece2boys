@@ -3,64 +3,86 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>User Profile - Smart Farming</title>
+    <title>User Profile - I-ECE2-Boys</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
     <style>
         :root { --primary-color: #14b8a6; --dark-bg: #0f172a; --card-bg: #1e293b; --input-bg: #334155; --text-color: #e2e8f0; --text-muted: #94a3b8; }
         body { font-family: 'Segoe UI', sans-serif; background-color: var(--dark-bg); color: var(--text-color); margin: 0; padding: 20px; min-height: 100vh; display: flex; justify-content: center; align-items: center; }
-        .profile-container { display: flex; max-width: 900px; width: 100%; background: var(--card-bg); border-radius: 12px; overflow: hidden; }
+        .profile-container { display: flex; max-width: 900px; width: 100%; background: var(--card-bg); border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.4); }
         .sidebar { flex: 1; padding: 40px; background: rgba(0,0,0,0.2); text-align: center; border-right: 1px solid var(--input-bg); }
         .main { flex: 2; padding: 40px; }
-        .profile-pic { width: 120px; height: 120px; border-radius: 50%; border: 3px solid var(--primary-color); object-fit: cover; }
+        
+        /* Profile Pic Styling */
+        .pic-container { position: relative; width: 130px; margin: 0 auto 20px; }
+        .profile-pic { width: 130px; height: 130px; border-radius: 50%; border: 3px solid var(--primary-color); object-fit: cover; background: #222; }
+        .upload-btn { 
+            margin-top: 10px; background: transparent; border: 1px solid var(--text-muted); 
+            color: var(--text-muted); padding: 5px 12px; border-radius: 20px; cursor: pointer; font-size: 0.8em; transition: 0.3s;
+        }
+        .upload-btn:hover { background: var(--primary-color); color: var(--dark-bg); border-color: var(--primary-color); }
+
         .form-group { margin-bottom: 15px; }
         .form-group label { display: block; color: var(--text-muted); font-size: 0.8em; margin-bottom: 5px; }
-        .form-group input { width: 100%; padding: 10px; background: var(--input-bg); border: none; border-radius: 5px; color: white; }
-        .btn { padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
-        .btn-primary { background: var(--primary-color); color: var(--dark-bg); }
-        .btn-logout { background: transparent; border: 1px solid var(--text-muted); color: white; margin-top: 20px; width: 100%; }
+        .form-group input { width: 100%; padding: 10px; background: var(--input-bg); border: none; border-radius: 5px; color: white; box-sizing: border-box; }
+        .btn { padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        .btn-primary { background: var(--primary-color); color: var(--dark-bg); width: 100%; }
+        .btn-primary:hover { opacity: 0.9; }
+        .btn-logout { background: #ef4444; color: white; margin-top: 20px; width: 100%; }
+        .back-link { color: var(--primary-color); text-decoration: none; display: inline-block; margin-bottom: 20px; font-weight: bold; }
     </style>
 </head>
 <body>
 
     <div class="profile-container">
         <div class="sidebar">
-            <img src="https://i.pravatar.cc/150" id="pic-preview" class="profile-pic">
+            <div class="pic-container">
+                <!-- Default Placeholder Image -->
+                <img src="https://ui-avatars.com/api/?name=User&background=14b8a6&color=fff" id="pic-preview" class="profile-pic">
+                <input type="file" id="pic-input" hidden accept="image/*">
+                <button class="upload-btn" onclick="document.getElementById('pic-input').click()">
+                    <i class="fa-solid fa-camera"></i> Change Photo
+                </button>
+            </div>
             <h2 id="display-name">Loading...</h2>
             <p id="display-email">Please wait...</p>
-            <button class="btn btn-logout" onclick="logout()">Logout</button>
+            <button class="btn btn-logout" onclick="logout()">
+                <i class="fa-solid fa-sign-out"></i> Logout
+            </button>
         </div>
 
         <div class="main">
+            <a href="index.html" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back to Dashboard</a>
             <h3>Account Settings</h3>
             <form id="profile-form">
                 <div class="form-group">
                     <label>Full Name</label>
-                    <input type="text" id="full-name">
+                    <input type="text" id="full-name" required>
                 </div>
                 <div class="form-group">
                     <label>Email (Read Only)</label>
-                    <input type="text" id="email" readonly style="opacity: 0.5">
+                    <input type="text" id="email" readonly style="opacity: 0.5; cursor: not-allowed;">
                 </div>
                 <div class="form-group">
                     <label>Phone</label>
-                    <input type="text" id="phone">
+                    <input type="text" id="phone" placeholder="Enter phone number">
                 </div>
                 <div class="form-group">
                     <label>Location</label>
-                    <input type="text" id="location">
+                    <input type="text" id="location" placeholder="City, Country">
                 </div>
-                <button type="submit" class="btn btn-primary">Save Changes</button>
-                <button type="button" class="btn" onclick="window.location.href='index.html'" style="color:white">Back</button>
+                <button type="submit" class="btn btn-primary" id="save-btn">Save Changes</button>
             </form>
         </div>
     </div>
 
     <script>
-        // 1. IMPORTANT: UPDATE THIS TO YOUR RENDER URL
-        const BACKEND_URL = "https://oneece2boys.onrender.com"; 
+        // Use relative paths if Unified, or the full URL if separate
+        const BACKEND_URL = ""; // Keep empty for unified (Same server)
 
+        const token = localStorage.getItem('token');
+
+        // 1. Initial Load of User Data
         document.addEventListener('DOMContentLoaded', async () => {
-            const token = localStorage.getItem('token');
             if (!token) { window.location.href = 'index.html'; return; }
 
             try {
@@ -76,36 +98,82 @@
                     document.getElementById('email').value = user.email;
                     document.getElementById('phone').value = user.phone || "";
                     document.getElementById('location').value = user.location || "";
-                    if (user.profilePic) document.getElementById('pic-preview').src = user.profilePic;
+                    
+                    // Set Profile Pic
+                    if (user.profilePic) {
+                        const img = document.getElementById('pic-preview');
+                        // Check if it's an uploaded file or a URL
+                        img.src = user.profilePic.startsWith('/uploads') ? BACKEND_URL + user.profilePic : user.profilePic;
+                    }
                 } else {
-                    alert("Session expired"); logout();
+                    logout();
                 }
             } catch (err) {
-                document.getElementById('display-name').innerText = "Error Loading";
-                console.error(err);
+                console.error("Load failed:", err);
             }
         });
 
+        // 2. Handle Profile Picture Upload
+        document.getElementById('pic-input').onchange = async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('profilePic', file);
+
+            try {
+                const res = await fetch(`${BACKEND_URL}/api/upload`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` },
+                    body: formData
+                });
+
+                if (res.ok) {
+                    const data = await res.json();
+                    // Update preview immediately
+                    document.getElementById('pic-preview').src = BACKEND_URL + data.filePath;
+                    alert("Profile picture updated!");
+                } else {
+                    alert("Upload failed.");
+                }
+            } catch (err) {
+                console.error("Upload error:", err);
+            }
+        };
+
+        // 3. Save Text Data
         document.getElementById('profile-form').onsubmit = async (e) => {
             e.preventDefault();
-            const token = localStorage.getItem('token');
+            const saveBtn = document.getElementById('save-btn');
+            saveBtn.innerText = "Saving...";
+
             const updates = {
                 fullName: document.getElementById('full-name').value,
                 phone: document.getElementById('phone').value,
                 location: document.getElementById('location').value
             };
 
-            const res = await fetch(`${BACKEND_URL}/api/profile`, {
-                method: 'PUT',
-                headers: { 
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`
-                },
-                body: JSON.stringify(updates)
-            });
+            try {
+                const res = await fetch(`${BACKEND_URL}/api/profile`, {
+                    method: 'PUT',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(updates)
+                });
 
-            if (res.ok) alert("Updated successfully!");
-            else alert("Update failed");
+                if (res.ok) {
+                    alert("Profile updated successfully!");
+                    location.reload();
+                } else {
+                    alert("Update failed");
+                }
+            } catch (err) {
+                console.error(err);
+            } finally {
+                saveBtn.innerText = "Save Changes";
+            }
         };
 
         function logout() {
