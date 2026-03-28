@@ -15,7 +15,7 @@ const JWT_SECRET = 'your_super_secret_key_123';
 // Middleware
 app.use(express.json());
 app.use(cors());
-app.use(express.static('public')); // Serves your HTML files
+app.use(express.static(path.join(__dirname, '../public')));
 app.use('/uploads', express.static('uploads')); // Serves uploaded images
 
 // MongoDB Connection
