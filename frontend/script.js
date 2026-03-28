@@ -1,144 +1,137 @@
-// --- NAVIGATION & UI INITIALIZATION ---
+/**
+ * script1.js - Frontend Logic for I-ECE2-Boys
+ */
+
+// 1. UPDATE THIS TO YOUR BACKEND WEB SERVICE URL (NO SLASH AT THE END)
+const BACKEND_URL = "https://ece2boys-1.onrender.com"; 
+
 document.addEventListener('DOMContentLoaded', () => {
-  const profileBtn = document.getElementById('profile-button');
-  const settingsBtn = document.getElementById('settings-button');
-  const pumpToggleBtn = document.getElementById('pump-toggle');
+    
+    // --- 2. AUTH CHECK: DYNAMIC NAVBAR ---
+    const navLinksContainer = document.getElementById('nav-links');
+    const heroBtn = document.getElementById('hero-action-btn');
+    const token = localStorage.getItem('token');
 
-  // 1. Navigation: Click User Icon -> Goes to Profile Page
-  if (profileBtn) {
-    profileBtn.addEventListener('click', () => {
-      // Static site routing needs the .html extension
-      window.location.href = '/profile.html';
-    });
-  }
+    if (token) {
+        // Replace Login/Signup with Profile/Logout
+        navLinksContainer.innerHTML = `
+            <a href="#features">Features</a>
+            <button class="btn-primary" onclick="window.location.href='profile.html'">
+                <i class="fa-solid fa-user"></i> Profile
+            </button>
+            <button class="btn-outline" onclick="logout()">Logout</button>
+        `;
 
-  // 2. Navigation: Click Settings Icon -> Goes to CyberBunker Monitor (inde.html)
-  if (settingsBtn) {
-    settingsBtn.addEventListener('click', () => {
-      // Static site routing needs the .html extension
-      window.location.href = '/inde.html';
-    });
-  }
+        // Change Hero button to go to Dashboard
+        if (heroBtn) {
+            heroBtn.innerText = "Go to Dashboard";
+            heroBtn.onclick = () => window.location.href = 'profile.html';
+        }
+    }
 
-  // 3. Pump Toggle Button Logic
-  let pumpState = false;
-  if (pumpToggleBtn) {
-    pumpToggleBtn.addEventListener('click', () => {
-      pumpState = !pumpState;
-      if (pumpState) {
-        pumpToggleBtn.innerHTML = "🚰 Turn Pump OFF";
-        pumpToggleBtn.style.backgroundColor = "#ef4444"; // Red indicating it's active
-        togglePump(true); // Send serial command
-      } else {
-        pumpToggleBtn.innerHTML = "🚰 Turn Pump ON";
-        pumpToggleBtn.style.backgroundColor = ""; // Back to default
-        togglePump(false); // Send serial command
-      }
-    });
-  }
+    // --- 3. UI: HEX GRID BACKGROUND ---
+    const hexGrid = document.querySelector('.hex-grid');
+    if (hexGrid) {
+        for (let i = 0; i < 40; i++) {
+            const hex = document.createElement('div');
+            hex.className = 'hex';
+            hexGrid.appendChild(hex);
+        }
+    }
 
-  // Initialize Three.js if the container is present
-  if (document.getElementById('three-container')) {
-    initThreeJS();
-  }
+    // --- 4. MODAL LOGIC ---
+    const modalOverlay = document.getElementById('modal-overlay');
+    const loginSection = document.getElementById('modal-login');
+    const signupSection = document.getElementById('modal-signup');
+
+    window.showModal = function(type) {
+        modalOverlay.style.display = 'flex';
+        if (type === 'login') {
+            loginSection.style.display = 'block';
+            signupSection.style.display = 'none';
+        } else {
+            loginSection.style.display = 'none';
+            signupSection.style.display = 'block';
+        }
+    };
+
+    window.closeModal = function() {
+        modalOverlay.style.display = 'none';
+    };
+
+    modalOverlay.addEventListener('click', closeModal);
+
+    // --- 5. API: SIGNUP LOGIC ---
+    const signupBtn = document.getElementById('signup-submit-btn');
+    signupBtn.onclick = async () => {
+        const fullName = document.getElementById('signup-name').value.trim();
+        const email = document.getElementById('signup-email').value.trim();
+        const password = document.getElementById('signup-password').value.trim();
+
+        if (!fullName || !email || !password) return alert("Please fill all fields");
+
+        signupBtn.innerText = "Creating...";
+        signupBtn.disabled = true;
+
+        try {
+            const res = await fetch(`${BACKEND_URL}/api/signup`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ fullName, email, password })
+            });
+            const data = await res.json();
+
+            if (res.ok) {
+                alert("Signup Success! Please login.");
+                showModal('login');
+            } else {
+                alert("Signup Failed: " + (data.error || "Unknown error"));
+            }
+        } catch (err) {
+            alert("Connection Error. Check if backend is awake (it takes 50s to start).");
+        } finally {
+            signupBtn.innerText = "Create Account";
+            signupBtn.disabled = false;
+        }
+    };
+
+    // --- 6. API: LOGIN LOGIC ---
+    const loginBtn = document.getElementById('login-submit-btn');
+    loginBtn.onclick = async () => {
+        const email = document.getElementById('login-email').value.trim();
+        const password = document.getElementById('login-password').value.trim();
+
+        if (!email || !password) return alert("Enter email and password");
+
+        loginBtn.innerText = "Verifying...";
+        loginBtn.disabled = true;
+
+        try {
+            const res = await fetch(`${BACKEND_URL}/api/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+
+            const data = await res.json();
+
+            if (res.ok) {
+                localStorage.setItem('token', data.token);
+                window.location.href = 'profile.html'; // Redirect
+            } else {
+                alert("Login Error: " + (data.error || "Invalid Credentials"));
+            }
+        } catch (err) {
+            alert("Connection Error. Backend might be sleeping.");
+        } finally {
+            loginBtn.innerText = "Login";
+            loginBtn.disabled = false;
+        }
+    };
+
+    // --- 7. LOGOUT LOGIC ---
+    window.logout = function() {
+        localStorage.removeItem('token');
+        window.location.reload(); // Refresh to reset navbar
+    };
 });
-
-// --- MODALS & UTILS ---
-function showModal(type) {
-  document.getElementById('modal-overlay').classList.add('active');
-  document.getElementById('modal-login').style.display = type === 'login' ? 'block' : 'none';
-  document.getElementById('modal-signup').style.display = type === 'signup' ? 'block' : 'none';
-}
-
-function closeModal() {
-  document.getElementById('modal-overlay').classList.remove('active');
-}
-
-function copyCode(id) {
-  const text = document.getElementById(id).innerText;
-  navigator.clipboard.writeText(text).then(() => {
-    alert('Copied to clipboard!');
-  });
-}
-
-function logout() {
-  alert('Logged out.');
-}
-
-// --- ARDUINO WEB SERIAL API ---
-let port, reader, writer;
-
-async function connectArduino() {
-  try {
-    port = await navigator.serial.requestPort();
-    await port.open({ baudRate: 9600 });
-
-    const decoder = new TextDecoderStream();
-    port.readable.pipeTo(decoder.writable);
-    reader = decoder.readable.getReader();
-
-    const encoder = new TextEncoderStream();
-    encoder.readable.pipeTo(port.writable);
-    writer = encoder.writable.getWriter();
-
-    readLoop();
-  } catch (err) {
-    console.error('Serial connection failed:', err);
-    alert('Failed to connect to Arduino. Ensure it is plugged in and you are using Chrome/Edge.');
-  }
-}
-
-async function readLoop() {
-  while (true) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    parseData(value.trim());
-  }
-}
-
-function parseData(raw) {
-  const parts = raw.split(',');
-  parts.forEach(part => {
-    const [key, val] = part.split(':');
-    const el = document.getElementById;
-    if (key === 'L' && el('light-intensity')) el('light-intensity').textContent = val + ' lux';
-    if (key === 'M' && el('soil-moisture')) el('soil-moisture').textContent = val + '%';
-    if (key === 'P' && el('pump-status')) el('pump-status').textContent = val === '1' ? 'ON' : 'OFF';
-  });
-}
-
-async function togglePump(state) {
-  if (writer) {
-    await writer.write(state ? '1' : '0');
-  } else {
-    console.warn("Cannot toggle pump: Arduino not connected.");
-  }
-}
-
-// --- THREE.JS BACKGROUND (Basic implementation) ---
-function initThreeJS() {
-  const container = document.getElementById('three-container');
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(75, window.innerWidth / 300, 0.1, 1000);
-  const renderer = new THREE.WebGLRenderer({ alpha: true });
-  
-  // Set size based on container if you want a small widget, or full screen
-  renderer.setSize(window.innerWidth, 300); 
-  container.appendChild(renderer.domElement);
-
-  // Create a spinning 3D element representing a water droplet / node
-  const geometry = new THREE.OctahedronGeometry(2, 0);
-  const material = new THREE.MeshBasicMaterial({ color: 0x00ffcc, wireframe: true });
-  const sphere = new THREE.Mesh(geometry, material);
-  scene.add(sphere);
-
-  camera.position.z = 5;
-
-  function animate() {
-    requestAnimationFrame(animate);
-    sphere.rotation.x += 0.01;
-    sphere.rotation.y += 0.01;
-    renderer.render(scene, camera);
-  }
-  animate();
-}

@@ -6,15 +6,18 @@
   <title>I-ECE2-BOYS - Smart Field Monitor</title>
   <link rel="stylesheet" href="style1.css" />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600&display=swap" rel="stylesheet"/>
+  <!-- Font Awesome for Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
 </head>
 <body>
 
   <!-- NAVBAR -->
   <nav class="navbar">
-    <div class="logo">🌾I-ECE2-Boys </div>
-    <div class="nav-links">
-      <a href="#features"></a>
-     <button class="btn-outline" onclick="showModal('login')">Login</button>
+    <div class="logo">🌾 I-ECE2-Boys </div>
+    <div class="nav-links" id="nav-links">
+      <a href="#features">Features</a>
+      <!-- Buttons will be injected here by script1.js -->
+      <button class="btn-outline" onclick="showModal('login')">Login</button>
       <button class="btn-primary" onclick="showModal('signup')">Sign Up</button>
     </div>
   </nav>
@@ -25,7 +28,7 @@
     <div class="hero-content">
       <h1>Smart Farming<br/><span class="glow">Starts Here</span></h1>
       <p>Monitor your fields in real-time. Control pumps remotely. Connect your Arduino Uno.</p>
-      <button class="btn-primary large" onclick="showModal('signup')">Get Started Free</button>
+      <button class="btn-primary large" id="hero-action-btn" onclick="showModal('signup')">Get Started Free</button>
     </div>
     <div class="cards-3d">
       <div class="card float-1">☀️ Sunlight<br/><strong>87%</strong></div>
@@ -60,7 +63,6 @@
       </div>
     </div>
   </section>
- 
 
   <!-- FOOTER -->
   <footer>
@@ -68,22 +70,26 @@
   </footer>
 
   <!-- MODAL -->
-  <div class="modal-overlay" id="modal-overlay" onclick="closeModal()">
+  <div class="modal-overlay" id="modal-overlay">
     <div class="modal" onclick="event.stopPropagation()">
       <button class="modal-close" onclick="closeModal()">✕</button>
+      
+      <!-- Login Form -->
       <div id="modal-login">
         <h2>Login</h2>
-        <input type="email" placeholder="Email" />
-        <input type="password" placeholder="Password" />
-        <button class="btn-primary">Login</button>
+        <input type="email" id="login-email" placeholder="Email" />
+        <input type="password" id="login-password" placeholder="Password" />
+        <button class="btn-primary" id="login-submit-btn">Login</button>
         <p>No account? <a href="#" onclick="showModal('signup')">Sign Up</a></p>
       </div>
+
+      <!-- Signup Form -->
       <div id="modal-signup" style="display:none">
         <h2>Sign Up</h2>
-        <input type="text" placeholder="Full Name" />
-        <input type="email" placeholder="Email" />
-        <input type="password" placeholder="Password" />
-        <button class="btn-primary">Create Account</button>
+        <input type="text" id="signup-name" placeholder="Full Name" />
+        <input type="email" id="signup-email" placeholder="Email" />
+        <input type="password" id="signup-password" placeholder="Password" />
+        <button class="btn-primary" id="signup-submit-btn">Create Account</button>
         <p>Have an account? <a href="#" onclick="showModal('login')">Login</a></p>
       </div>
     </div>
