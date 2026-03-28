@@ -334,7 +334,7 @@ function buildVoiceWidget(container, compact) {
       <div class="voice-status">
         <div class="voice-status-text blink" id="voice-status-${compact}">STANDBY MODE</div>
         <div class="voice-status-sub" id="voice-rec-${compact}">○ MICROPHONE INACTIVE</div>
-		<div id="live-subtitle-${compact}" style="font-size: 12px; margin-top: 10px; color: #F2C14E; min-height: 14px;"></div>
+		<div id="live-subtitle-${compact}" style="font-size: 12px; margin-top: 10px; color: #F2C14E; min-height: 14px; max-width: 80%; text-align: center; margin-left: auto; margin-right: auto; line-height: 1.4;"></div>
       </div>
 
       <div class="waveform" id="waveform-${compact}">
@@ -352,14 +352,71 @@ function buildVoiceWidget(container, compact) {
 
 const voiceState = {};
 let mediaRecorder;
-let audioChunks = [];
-// API Key has been updated as per your request.
+let audioChunks =[];
 const OPENROUTER_API_KEY = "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";
+
+// --- AUDIO FORMAT HELPER ---
+// Takes the browser's raw microphone recording (WebM) and safely converts it into 
+// a flawless, standardized WAV file inside Javascript so the AI model doesn't crash.
+async function blobToBase64Wav(blob) {
+  const arrayBuffer = await blob.arrayBuffer();
+  const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+  const audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
+  
+  const numOfChan = audioBuffer.numberOfChannels;
+  const length = audioBuffer.length * numOfChan * 2 + 44;
+  const buffer = new ArrayBuffer(length);
+  const view = new DataView(buffer);
+  const channels =[];
+  let sample;
+  let offset = 0;
+  let pos = 0;
+
+  const setUint16 = (data) => { view.setUint16(pos, data, true); pos += 2; };
+  const setUint32 = (data) => { view.setUint32(pos, data, true); pos += 4; };
+  const writeString = (str) => { for (let i = 0; i < str.length; i++) { view.setUint8(pos++, str.charCodeAt(i)); } };
+
+  writeString('RIFF');
+  setUint32(length - 8);
+  writeString('WAVE');
+  writeString('fmt ');
+  setUint32(16);
+  setUint16(1);
+  setUint16(numOfChan);
+  setUint32(audioBuffer.sampleRate);
+  setUint32(audioBuffer.sampleRate * 2 * numOfChan);
+  setUint16(numOfChan * 2);
+  setUint16(16);
+  writeString('data');
+  setUint32(length - pos - 4);
+
+  for (let i = 0; i < audioBuffer.numberOfChannels; i++) {
+    channels.push(audioBuffer.getChannelData(i));
+  }
+
+  while (offset < audioBuffer.length) {
+    for (let i = 0; i < numOfChan; i++) {
+      sample = Math.max(-1, Math.min(1, channels[i][offset]));
+      sample = sample < 0 ? sample * 0x8000 : sample * 0x7FFF;
+      view.setInt16(pos, sample, true);
+      pos += 2;
+    }
+    offset++;
+  }
+
+  let binary = '';
+  const bytes = new Uint8Array(buffer);
+  for (let i = 0; i < bytes.byteLength; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return window.btoa(binary);
+}
 
 async function toggleVoice(id) {
   if (!voiceState[id]) voiceState[id] = { active: false, interval: null };
   const s = voiceState[id];
   s.active = !s.active;
+  
   const btn = document.getElementById('voice-btn-' + id);
   const label = document.getElementById('voice-btn-label-' + id);
   const status = document.getElementById('voice-status-' + id);
@@ -369,52 +426,71 @@ async function toggleVoice(id) {
   const subtitleElement = document.getElementById('live-subtitle-' + id);
 
   if (s.active) {
-    if (OPENROUTER_API_KEY === "YOUR_API_KEY_HERE" || !OPENROUTER_API_KEY) {
-        subtitleElement.textContent = "Please set your API key in the code.";
-        s.active = false; // Prevent activation
-        return;
-    }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       mediaRecorder = new MediaRecorder(stream);
+      audioChunks =[];
+
       mediaRecorder.ondataavailable = event => {
-        audioChunks.push(event.data);
+        if (event.data.size > 0) audioChunks.push(event.data);
       };
+
       mediaRecorder.onstop = async () => {
-        const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
-        audioChunks = []; // Clear chunks for the next recording
-
-        const formData = new FormData();
-        formData.append("file", audioBlob, "audio.webm");
+        subtitleElement.textContent = "Transcribing Data...";
         
-        subtitleElement.textContent = "Transcribing...";
-
         try {
-          const response = await fetch("https://openrouter.ai/api/v1/audio/transcriptions", {
+          const audioBlob = new Blob(audioChunks);
+          const base64Audio = await blobToBase64Wav(audioBlob);
+          
+          // CORRECTED ENDPOINT: OpenRouter uses standard chat/completions for everything
+          const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
             method: "POST",
             headers: {
               "Authorization": `Bearer ${OPENROUTER_API_KEY}`,
+              "Content-Type": "application/json"
             },
-            body: formData
+            body: JSON.stringify({
+              "model": "openai/gpt-4o-audio-preview", // OpenRouter's primary audio model
+              "messages":[
+                {
+                  "role": "user",
+                  "content":[
+                    {
+                      "type": "text",
+                      "text": "Transcribe this audio precisely. Output only the exact text spoken."
+                    },
+                    {
+                      "type": "input_audio",
+                      "input_audio": {
+                        "data": base64Audio,
+                        "format": "wav" // Perfectly matches the encoded audio we just created
+                      }
+                    }
+                  ]
+                }
+              ]
+            })
           });
 
           if (!response.ok) {
-              const err = await response.json();
-              throw new Error(err.error.message);
+              const errText = await response.text();
+              throw new Error(`API Error: ${response.status} - ${errText.substring(0, 100)}`);
           }
 
           const data = await response.json();
-          if (data.text) {
-            subtitleElement.textContent = `"${data.text}"`;
+          if (data.choices && data.choices[0] && data.choices[0].message) {
+            subtitleElement.textContent = `"${data.choices[0].message.content.trim()}"`;
           } else {
             subtitleElement.textContent = "Could not transcribe audio.";
           }
         } catch (error) {
-          console.error("Error with OpenRouter API:", error);
-          subtitleElement.textContent = `Error: ${error.message}`;
+          console.error("Transcription Error:", error);
+          subtitleElement.textContent = "Error transcribing audio. Check console logs.";
         }
       };
-      mediaRecorder.start(3000); 
+      
+      // Begin recording without automatic slicing
+      mediaRecorder.start(); 
 
       btn.classList.add('active');
       label.textContent = 'STOP';
@@ -425,28 +501,29 @@ async function toggleVoice(id) {
       }, 120);
       rec.textContent = '● REC ENABLED';
       subtitleElement.textContent = "Listening...";
+      
     } catch (error) {
       console.error("Error accessing microphone:", error);
       s.active = false;
       subtitleElement.textContent = "Could not access microphone.";
     }
   } else {
+    // STOP BUTTON PRESSED
     if (mediaRecorder && mediaRecorder.state !== "inactive") {
       mediaRecorder.stop();
       mediaRecorder.stream.getTracks().forEach(track => track.stop());
     }
     btn.classList.remove('active');
     label.textContent = 'ACTIVATE';
-    if (s.interval) clearInterval(s.interval);
+    clearInterval(s.interval);
     bars.forEach(b => { b.style.height = '4px'; b.style.boxShadow = 'none'; });
     status.textContent = 'STANDBY MODE';
     rec.textContent = '○ MICROPHONE INACTIVE';
-    subtitleElement.textContent = "";
   }
 }
 
 // ─── SENSOR WIDGET ─────────────────────────────────────────────
-const sensorHistory = { wind: [12], soil: [55], humidity: [65], temp: [33] };
+const sensorHistory = { wind: [12], soil:[55], humidity: [65], temp: [33] };
 
 function sensorStatus(v, type) {
   if (type === 'wind') {
