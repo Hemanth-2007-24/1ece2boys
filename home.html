@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>1ECE-2 Boys  AI Monitor</title>
+  <title>CyberBunker AI Monitor</title>
   <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet" />
 </head>
 
@@ -199,39 +199,6 @@ main { flex: 1; }
 .weather-stat span { color: #2BFF9A; }
 .weather-source { font-size: 11px; color: #9AA9A7; }
 
-/* LOGS */
-.logs-page { background: #070D0E; padding: 24px; min-height: calc(100vh - 56px); }
-.logs-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
-.clear-btn {
-  padding: 8px 16px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em;
-  color: #FF4A4A; border: 1px solid #FF4A4A; background: rgba(255,74,74,0.07);
-  box-shadow: 0 0 8px rgba(255,74,74,0.2); cursor: pointer; font-family: inherit;
-}
-.terminal-box {
-  background: #030808; border: 1px solid #2B5A57;
-  box-shadow: inset 0 0 30px rgba(0,0,0,0.5), 0 0 10px rgba(43,255,154,0.1);
-  max-height: calc(100vh - 180px); overflow-y: auto;
-}
-.terminal-titlebar {
-  padding: 8px 16px; display: flex; align-items: center; gap: 6px;
-  background: #0B1416; border-bottom: 1px solid #2B5A57; position: sticky; top: 0;
-}
-.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-.dot.red { background: #FF4A4A; }
-.dot.yellow { background: #F2C14E; }
-.dot.green { background: #2BFF9A; }
-.terminal-label { font-size: 11px; color: #9AA9A7; text-transform: uppercase; margin-left: 8px; }
-.log-list { padding: 16px; }
-.log-entry { display: flex; gap: 12px; font-size: 11px; margin-bottom: 4px; }
-.log-time { color: #4A6A5A; min-width: 70px; }
-.log-level { min-width: 55px; }
-.log-level.INFO { color: #18D7FF; text-shadow: 0 0 5px rgba(24,215,255,0.4); }
-.log-level.WARN { color: #F2C14E; text-shadow: 0 0 5px rgba(242,193,78,0.4); }
-.log-level.ERROR { color: #FF4A4A; text-shadow: 0 0 5px rgba(255,74,74,0.4); }
-.log-level.OK { color: #2BFF9A; text-shadow: 0 0 5px rgba(43,255,154,0.4); }
-.log-msg { color: #A0C8A0; }
-.log-cursor { font-size: 11px; color: #2BFF9A; margin-top: 8px; animation: blink 1.2s step-end infinite; }
-
 /* FOOTER */
 .app-footer {
   padding: 8px 24px; text-align: center; font-size: 11px; color: #9AA9A7;
@@ -268,7 +235,7 @@ main { flex: 1; }
     <div class="nav-logo">
       <div class="nav-badge">CB</div>
       <div>
-        <div class="nav-title"> 1-ECE-2 Boys </div>
+        <div class="nav-title">CYBER BUNKER</div>
         <div class="nav-sub">AI MONITORING SYSTEM</div>
       </div>
     </div>
@@ -276,7 +243,6 @@ main { flex: 1; }
       <button class="nav-btn active" onclick="navigate('home')" id="nav-home">HOME</button>
       <button class="nav-btn" onclick="navigate('sensors')" id="nav-sensors">SENSOR DASHBOARD</button>
       <button class="nav-btn" onclick="navigate('voice')" id="nav-voice">AI VOICE INTERFACE</button>
-      <button class="nav-btn" onclick="navigate('logs')" id="nav-logs">LOGS</button>
     </nav>
   </header>
 
@@ -313,32 +279,10 @@ main { flex: 1; }
       <div class="sensor-page" id="sensors-full"></div>
     </div>
 
-    <!-- LOGS PAGE -->
-    <div id="page-logs" class="page">
-      <div class="logs-page">
-        <div class="logs-header">
-          <div>
-            <h1 class="section-title green-glow">SYSTEM LOGS</h1>
-            <p class="section-sub">TERMINAL | CYBER BUNKER OPERATIONS</p>
-          </div>
-          <button class="clear-btn" onclick="clearLogs()">CLEAR LOGS</button>
-        </div>
-        <div class="terminal-box">
-          <div class="terminal-titlebar">
-            <span class="dot red"></span>
-            <span class="dot yellow"></span>
-            <span class="dot green"></span>
-            <span class="terminal-label" id="log-count">CYBER BUNKER TERMINAL — 0 ENTRIES</span>
-          </div>
-          <div id="log-list" class="log-list"></div>
-        </div>
-      </div>
-    </div>
-
   </main>
 
   <footer class="app-footer">
-    <p>© <span id="year"></span> 1-ECE-2 Boys  AI Monitor</p>
+    <p>© <span id="year"></span> CyberBunker AI Monitor</p>
   </footer>
 
   <script>
@@ -416,7 +360,7 @@ function toggleVoice(id) {
   if (s.active) {
     btn.classList.add('active');
     label.textContent = 'STOP';
-    const cmds = ['ANALYZING VOICE COMMAND...','PROCESSING NEURAL SIGNAL...','DECODING AUDIO PATTERN...','VOICE RECOGNITION ACTIVE...'];
+    const cmds =['ANALYZING VOICE COMMAND...','PROCESSING NEURAL SIGNAL...','DECODING AUDIO PATTERN...','VOICE RECOGNITION ACTIVE...'];
     s.interval = setInterval(() => {
       bars.forEach(b => { b.style.height = (0.1 + Math.random() * 0.9) * 48 + 'px'; b.style.boxShadow = '0 0 4px #18D7FF'; });
       status.textContent = cmds[Math.floor(Math.random() * cmds.length)];
@@ -514,11 +458,10 @@ function buildSensorWidget(container, compact) {
     <div id="weather-${compact}"><div class="weather-card" style="justify-content:center"><span class="cyan-text blink" style="font-size:11px">FETCHING WEATHER DATA...</span></div></div>
   `;
   updateSensorCards(compact);
-  fetchWeather(compact);
 }
 
 function updateSensorCards(compact) {
-  const sensors = [
+  const sensors =[
     { key: 'wind', title: 'WIND SPEED', unit: 'KM/H', hist: sensorHistory.wind, type: 'wind' },
     { key: 'soil', title: 'SOIL MOISTURE', unit: '%', hist: sensorHistory.soil, type: 'soil' },
     { key: 'humidity', title: 'HUMIDITY', unit: '%', hist: sensorHistory.humidity, type: 'humidity' },
@@ -558,16 +501,19 @@ function decodeWeather(code) {
   return { label: 'UNKNOWN', emoji: '🌡️' };
 }
 
-async function fetchWeather(compact) {
+async function fetchWeather() {
   try {
     const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=16.5167&longitude=80.6167&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&timezone=Asia%2FKolkata');
     const json = await res.json();
     const c = json.current;
     const cond = decodeWeather(c.weather_code);
     const now = new Date();
-    const timeStr = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false });
+    
+    // Added seconds to the timestamp so the 5 second interval is obvious
+    const timeStr = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
     const dateStr = now.toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase();
-    document.getElementById('weather-' + compact).innerHTML = `
+    
+    const weatherHTML = `
       <div class="weather-card">
         <div class="weather-main">
           <span class="weather-emoji">${cond.emoji}</span>
@@ -588,67 +534,21 @@ async function fetchWeather(compact) {
         </div>
       </div>
     `;
+
+    // Fetch once, update both targets (Home and Dashboard view)
+    const wTrue = document.getElementById('weather-true');
+    const wFalse = document.getElementById('weather-false');
+    if (wTrue) wTrue.innerHTML = weatherHTML;
+    if (wFalse) wFalse.innerHTML = weatherHTML;
+
   } catch {
-    document.getElementById('weather-' + compact).innerHTML = `<div class="weather-card" style="border-color:#FF4A4A;justify-content:center"><span style="color:#FF4A4A;font-size:11px">WEATHER DATA UNAVAILABLE</span></div>`;
+    const errorHTML = `<div class="weather-card" style="border-color:#FF4A4A;justify-content:center"><span style="color:#FF4A4A;font-size:11px">WEATHER DATA UNAVAILABLE</span></div>`;
+    const wTrue = document.getElementById('weather-true');
+    const wFalse = document.getElementById('weather-false');
+    if (wTrue) wTrue.innerHTML = errorHTML;
+    if (wFalse) wFalse.innerHTML = errorHTML;
   }
 }
-
-// ─── LOGS ──────────────────────────────────────────────────────
-const LOG_TEMPLATES = [
-  { msg: 'SENSOR_READ: wind_speed={v}km/h', level: 'INFO' },
-  { msg: 'SENSOR_READ: soil_moisture={v}%', level: 'INFO' },
-  { msg: 'SENSOR_READ: humidity={v}%', level: 'INFO' },
-  { msg: 'SENSOR_READ: temperature={v}C', level: 'INFO' },
-  { msg: 'WEATHER_SYNC: OK', level: 'OK' },
-  { msg: 'VOICE_CMD: STANDBY', level: 'INFO' },
-  { msg: 'VOICE_CMD: ANALYZING INPUT', level: 'INFO' },
-  { msg: 'SYSTEM: ALL SENSORS NOMINAL', level: 'OK' },
-  { msg: 'ARDUINO: HEARTBEAT OK', level: 'OK' },
-  { msg: 'NETWORK: UPLINK STABLE', level: 'OK' },
-  { msg: 'ALERT: HUMIDITY SPIKE DETECTED', level: 'WARN' },
-  { msg: 'SYSTEM: AUTO-CALIBRATION COMPLETE', level: 'OK' },
-  { msg: 'DATA_BUFFER: FLUSH COMPLETE', level: 'INFO' },
-  { msg: 'SENSOR_ARRAY: INIT SEQUENCE OK', level: 'OK' },
-  { msg: 'FIREBASE: DATA PUSH OK', level: 'OK' },
-  { msg: 'ERROR: SENSOR_3 TIMEOUT RETRY', level: 'ERROR' },
-];
-
-let logs = [];
-let logId = 0;
-
-function rv(min, max) { return (min + Math.random() * (max - min)).toFixed(1); }
-
-function generateLog() {
-  const t = LOG_TEMPLATES[Math.floor(Math.random() * LOG_TEMPLATES.length)];
-  let msg = t.msg;
-  if (msg.includes('{v}')) {
-    if (msg.includes('wind')) msg = msg.replace('{v}', rv(5, 20));
-    else if (msg.includes('soil')) msg = msg.replace('{v}', rv(30, 80));
-    else if (msg.includes('humidity')) msg = msg.replace('{v}', rv(40, 90));
-    else if (msg.includes('temperature')) msg = msg.replace('{v}', rv(28, 42));
-  }
-  return { id: ++logId, time: new Date().toTimeString().slice(0, 8), msg, level: t.level };
-}
-
-function renderLogs() {
-  const list = document.getElementById('log-list');
-  list.innerHTML = logs.map(l => `
-    <div class="log-entry">
-      <span class="log-time">[${l.time}]</span>
-      <span class="log-level ${l.level}">[${l.level}]</span>
-      <span class="log-msg">${l.msg}</span>
-    </div>
-  `).join('') + '<div class="log-cursor">█</div>';
-  document.getElementById('log-count').textContent = `CYBER BUNKER TERMINAL — ${logs.length} ENTRIES`;
-}
-
-function addLog() {
-  logs.unshift(generateLog());
-  if (logs.length > 50) logs.pop();
-  renderLogs();
-}
-
-function clearLogs() { logs = []; renderLogs(); }
 
 // ─── SENSOR LOOP ───────────────────────────────────────────────
 function tickSensors() {
@@ -669,11 +569,13 @@ buildVoiceWidget(document.getElementById('voice-full'), false);
 buildSensorWidget(document.getElementById('sensors-compact'), true);
 buildSensorWidget(document.getElementById('sensors-full'), false);
 
-for (let i = 0; i < 20; i++) logs.push(generateLog());
-renderLogs();
+// Initial API fetch
+fetchWeather();
 
+// Set intervals for UI updating and API fetching
 setInterval(tickSensors, 3000);
-setInterval(addLog, 5000);
+setInterval(fetchWeather, 5000);
+
 </script>
 </body>
 </html>
