@@ -1,63 +1,96 @@
-<!DOCTYPE html> 
-<html lang="en"> 
-<head> 
-<meta charset="UTF-8"> 
-<meta name="viewport" content="width=device-width, initial-scale=1.0"> 
-<title>Smart Irrigation System</title> 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>I-ECE2-BOYS - Smart Field Monitor</title>
+  <link rel="stylesheet" href="style1.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600&display=swap" rel="stylesheet"/>
+</head>
+<body>
 
-<link rel="stylesheet" href="style.css"> 
-</head> 
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="logo">🌾I-ECE2-Boys </div>
+    <div class="nav-links">
+      <a href="#features">AI</a>
+      <a href="#arduino">Arduino</a>
+      <a href="#pricing"></a>
+      <button class="btn-outline" onclick="showModal('login')">Login</button>
+      <button class="btn-primary" onclick="showModal('signup')">Sign Up</button>
+    </div>
+  </nav>
 
-<body> 
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hex-grid"></div>
+    <div class="hero-content">
+      <h1>Smart Farming<br/><span class="glow">Starts Here</span></h1>
+      <p>Monitor your fields in real-time. Control pumps remotely. Connect your Arduino Uno.</p>
+      <button class="btn-primary large" onclick="showModal('signup')">Get Started Free</button>
+    </div>
+    <div class="cards-3d">
+      <div class="card float-1">☀️ Sunlight<br/><strong>87%</strong></div>
+      <div class="card float-2">💧 Moisture<br/><strong>62%</strong></div>
+      <div class="card float-3">⚙️ Pump<br/><strong>ON</strong></div>
+    </div>
+  </section>
 
-<header> 
-  <div class="header-content"> 
-    <h2>1 ECE2 BOY </h2> 
-    <h3>🌱 Smart Irrigation System </h3> 
-    <p class="subtitle">Efficient Water Management</p> 
-  </div> 
-  <div class="header-buttons"> 
-    <button class="icon-button" id="profile-button"> 
-      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-user"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg> 
-    </button> 
-    <button class="icon-button" id="settings-button"> 
-      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-settings"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg> 
-    </button> 
-  </div> 
-</header> 
+  <!-- FEATURES -->
+  <section class="features" id="features">
+    <h2>What our project Does</h2>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="icon">☀️</div>
+        <h3>Sunlight Tracking</h3>
+        <p>Real-time light intensity from your field sensor, updated every second.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">💧</div>
+        <h3>Water Management</h3>
+        <p>Monitor soil moisture levels and automate irrigation triggers.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">⚙️</div>
+        <h3>Pump Control</h3>
+        <p>Toggle your water pump on/off directly from the dashboard.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">📡</div>
+        <h3>Arduino Uno Integration</h3>
+        <p>Connect your Arduino via USB Serial. No cloud middleman needed.</p>
+      </div>
+    </div>
+  </section>
+ 
 
-<!-- 3D AREA --> 
-<div id="three-container"></div> 
+  <!-- FOOTER -->
+  <footer>
+    <p> · Built for Farmers · Powered by Arduino </p>
+  </footer>
 
-<div id="icon-container"> 
-  <svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="#00ffcc" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="feather feather-droplet"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0L12 2.69z"></path></svg> 
-</div> 
+  <!-- MODAL -->
+  <div class="modal-overlay" id="modal-overlay" onclick="closeModal()">
+    <div class="modal" onclick="event.stopPropagation()">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div id="modal-login">
+        <h2>Login</h2>
+        <input type="email" placeholder="Email" />
+        <input type="password" placeholder="Password" />
+        <button class="btn-primary">Login</button>
+        <p>No account? <a href="#" onclick="showModal('signup')">Sign Up</a></p>
+      </div>
+      <div id="modal-signup" style="display:none">
+        <h2>Sign Up</h2>
+        <input type="text" placeholder="Full Name" />
+        <input type="email" placeholder="Email" />
+        <input type="password" placeholder="Password" />
+        <button class="btn-primary">Create Account</button>
+        <p>Have an account? <a href="#" onclick="showModal('login')">Login</a></p>
+      </div>
+    </div>
+  </div>
 
-<section> 
-<h2>Live Monitoring</h2> 
-
-<div class="data-container"> 
-    <div class="data-card"> 
-        <h3>Soil Moisture</h3> 
-        <p id="soil-moisture">45%</p> 
-    </div> 
-
-    <div class="data-card"> 
-        <h3>Light Intensity</h3> 
-        <p id="light-intensity">300 lux</p> 
-    </div> 
-
-    <div class="data-card"> 
-        <h3>Pump Status</h3> 
-        <p id="pump-status">OFF</p> 
-    </div> 
-</div> 
-</section> 
-
-<button id="pump-toggle">🚰 Turn Pump ON</button> 
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script> 
-<script src="script.js"></script> 
-
-</body> 
+  <script src="script1.js"></script>
+</body>
 </html>
