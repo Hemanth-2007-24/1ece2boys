@@ -10,12 +10,17 @@ require('dotenv').config();
 
 const app = express();
 const PORT = process.env.PORT || 10000;
-const JWT_SECRET = process.env.JWT_SECRET || 'ece2boys_secret_key_123';
+const JWT_SECRET = process.env.JWT_SECRET || 'ece2boys_super_secret_key';
 
 // --- MIDDLEWARE ---
 app.use(express.json());
-// CORS allows your Static site to talk to this Web Service
-app.use(cors()); 
+
+// FIXED CORS: Allows your Static Site to talk to this API
+app.use(cors({
+    origin: "*", 
+    methods: ["GET", "POST", "PUT", "DELETE"],
+    allowedHeaders: ["Content-Type", "Authorization"]
+}));
 
 // --- UPLOADS DIRECTORY ---
 const uploadsPath = path.join(__dirname, 'uploads');
@@ -84,19 +89,34 @@ app.post('/api/login', async (req, res) => {
     }
 });
 
-// 3. GET PROFILE
+// 3. GET PROFILE (Used by profile.html)
 app.get('/api/profile', async (req, res) => {
     try {
         const token = req.headers.authorization?.split(' ')[1];
-        if (!token) return res.status(401).json({ error: "Unauthorized" });
+        if (!token) return res.status(401).json({ error: "No token provided" });
+
         const decoded = jwt.verify(token, JWT_SECRET);
         const user = await User.findById(decoded.userId).select('-password');
+        if (!user) return res.status(404).json({ error: "User not found" });
+        
         res.json(user);
     } catch (err) {
         res.status(401).json({ error: "Invalid token" });
     }
 });
 
-app.listen(PORT, () => {
-    console.log(`🚀 API Server running on port ${PORT}`);
+// 4. UPDATE PROFILE
+app.put('/api/profile', async (req, res) => {
+    try {
+        const token = req.headers.authorization?.split(' ')[1];
+        const decoded = jwt.verify(token, JWT_SECRET);
+        
+        const updates = req.body;
+        const user = await User.findByIdAndUpdate(decoded.userId, updates, { new: true }).select('-password');
+        res.json(user);
+    } catch (err) {
+        res.status(500).json({ error: "Update failed" });
+    }
 });
+
+app.listen(PORT, () => console.log(`🚀 Backend Service running on port ${PORT}`));

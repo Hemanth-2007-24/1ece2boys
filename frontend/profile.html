@@ -6,186 +6,63 @@
     <title>User Profile - Smart Farming</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
     <style>
-        :root {
-            --primary-color: #14b8a6; 
-            --dark-bg: #0f172a;       
-            --card-bg: #1e293b;       
-            --input-bg: #334155;      
-            --text-color: #e2e8f0;    
-            --text-muted: #94a3b8;    
-            --danger-color: #ef4444;  
-        }
-
-        body {
-            font-family: 'Segoe UI', sans-serif;
-            background-color: var(--dark-bg);
-            color: var(--text-color);
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-        }
-
-        .profile-container {
-            display: flex;
-            max-width: 1000px;
-            width: 100%;
-            background-color: var(--card-bg);
-            border-radius: 16px;
-            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
-            overflow: hidden;
-        }
-
-        .profile-sidebar {
-            flex-basis: 35%;
-            padding: 40px;
-            background-color: rgba(0,0,0,0.1);
-            text-align: center;
-            border-right: 1px solid var(--input-bg);
-        }
-
-        .profile-main {
-            flex-basis: 65%;
-            padding: 40px;
-        }
-
-        .profile-pic {
-            width: 150px;
-            height: 150px;
-            border-radius: 50%;
-            border: 4px solid var(--primary-color);
-            margin-bottom: 20px;
-            object-fit: cover;
-        }
-
-        .btn-change-pic {
-            background: none;
-            border: 1px solid var(--text-muted);
-            color: var(--text-muted);
-            padding: 8px 15px;
-            border-radius: 20px;
-            cursor: pointer;
-            font-size: 0.9em;
-            transition: 0.3s;
-        }
-
-        .btn-change-pic:hover {
-            background-color: var(--primary-color);
-            color: var(--dark-bg);
-        }
-
-        .user-name { margin-top: 20px; margin-bottom: 5px; font-size: 1.8em; }
-        .user-handle { color: var(--text-muted); margin-top: 0; }
-
-        .form-group { margin-bottom: 20px; }
-        .form-group label { display: block; color: var(--text-muted); margin-bottom: 8px; font-size: 0.9em; }
-        .form-group input {
-            width: 100%;
-            padding: 12px;
-            background-color: var(--input-bg);
-            border: 1px solid var(--input-bg);
-            border-radius: 8px;
-            color: var(--text-color);
-            box-sizing: border-box;
-        }
-
-        .btn {
-            padding: 12px 20px;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: bold;
-            transition: 0.3s;
-        }
-
-        .btn-primary { background-color: var(--primary-color); color: var(--dark-bg); }
-        .btn-secondary { background-color: var(--input-bg); color: var(--text-color); margin-left: 10px; }
-        .btn-danger { background-color: var(--danger-color); color: white; width: 100%; margin-top: 10px; }
-
-        .form-actions { margin-top: 30px; display: flex; }
-        .divider { border: none; height: 1px; background-color: var(--input-bg); margin: 30px 0; }
-
-        @media (max-width: 850px) {
-            .profile-container { flex-direction: column; }
-            .profile-sidebar { border-right: none; border-bottom: 1px solid var(--input-bg); }
-        }
+        :root { --primary-color: #14b8a6; --dark-bg: #0f172a; --card-bg: #1e293b; --input-bg: #334155; --text-color: #e2e8f0; --text-muted: #94a3b8; }
+        body { font-family: 'Segoe UI', sans-serif; background-color: var(--dark-bg); color: var(--text-color); margin: 0; padding: 20px; min-height: 100vh; display: flex; justify-content: center; align-items: center; }
+        .profile-container { display: flex; max-width: 900px; width: 100%; background: var(--card-bg); border-radius: 12px; overflow: hidden; }
+        .sidebar { flex: 1; padding: 40px; background: rgba(0,0,0,0.2); text-align: center; border-right: 1px solid var(--input-bg); }
+        .main { flex: 2; padding: 40px; }
+        .profile-pic { width: 120px; height: 120px; border-radius: 50%; border: 3px solid var(--primary-color); object-fit: cover; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; color: var(--text-muted); font-size: 0.8em; margin-bottom: 5px; }
+        .form-group input { width: 100%; padding: 10px; background: var(--input-bg); border: none; border-radius: 5px; color: white; }
+        .btn { padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .btn-primary { background: var(--primary-color); color: var(--dark-bg); }
+        .btn-logout { background: transparent; border: 1px solid var(--text-muted); color: white; margin-top: 20px; width: 100%; }
     </style>
 </head>
 <body>
 
     <div class="profile-container">
-        <!-- Sidebar -->
-        <aside class="profile-sidebar">
-            <div class="profile-header">
-                <img src="https://i.pravatar.cc/150" alt="Avatar" class="profile-pic" id="profile-pic-preview">
-                <input type="file" id="file-input" hidden accept="image/*">
-                <button class="btn-change-pic" onclick="document.getElementById('file-input').click()">
-                    <i class="fa-solid fa-camera"></i> Change Picture
-                </button>
-            </div>
-            <h2 class="user-name" id="display-name">Loading...</h2>
-            <p class="user-handle" id="display-email">Please wait</p>
-            <button class="btn-danger" style="background: #334155; margin-top: 40px;" onclick="logout()">
-                <i class="fa-solid fa-right-from-bracket"></i> Logout
-            </button>
-        </aside>
+        <div class="sidebar">
+            <img src="https://i.pravatar.cc/150" id="pic-preview" class="profile-pic">
+            <h2 id="display-name">Loading...</h2>
+            <p id="display-email">Please wait...</p>
+            <button class="btn btn-logout" onclick="logout()">Logout</button>
+        </div>
 
-        <!-- Main Content -->
-        <main class="profile-main">
-            <button class="btn" style="background: transparent; color: var(--primary-color); border: 1px solid var(--primary-color); margin-bottom: 20px;" onclick="window.location.href='index.html'">
-                <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
-            </button>
-            
-            <h2>Account Settings</h2>
-
+        <div class="main">
+            <h3>Account Settings</h3>
             <form id="profile-form">
                 <div class="form-group">
                     <label>Full Name</label>
-                    <input type="text" id="full-name" required>
+                    <input type="text" id="full-name">
                 </div>
                 <div class="form-group">
-                    <label>Email Address (Read Only)</label>
-                    <input type="email" id="email" readonly style="opacity: 0.6; cursor: not-allowed;">
+                    <label>Email (Read Only)</label>
+                    <input type="text" id="email" readonly style="opacity: 0.5">
                 </div>
                 <div class="form-group">
-                    <label>Phone Number</label>
-                    <input type="tel" id="phone" placeholder="Enter phone">
+                    <label>Phone</label>
+                    <input type="text" id="phone">
                 </div>
                 <div class="form-group">
                     <label>Location</label>
-                    <input type="text" id="location" placeholder="City, Country">
+                    <input type="text" id="location">
                 </div>
-
-                <div class="form-actions">
-                    <button type="submit" class="btn btn-primary" id="save-btn">
-                        <i class="fa-solid fa-save"></i> Save Changes
-                    </button>
-                </div>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+                <button type="button" class="btn" onclick="window.location.href='index.html'" style="color:white">Back</button>
             </form>
-            
-            <hr class="divider">
-            <div class="danger-zone">
-                <h3 style="color: var(--danger-color)">Danger Zone</h3>
-                <p style="color: var(--text-muted); font-size: 0.9em;">Deleting your account is permanent.</p>
-                <button class="btn btn-danger" onclick="alert('Account deletion requested')">Delete Account</button>
-            </div>
-        </main>
+        </div>
     </div>
 
     <script>
-        // 1. SET YOUR BACKEND URL
-        const BACKEND_URL = "https://onece2boys.onrender.com"; 
+        // 1. IMPORTANT: UPDATE THIS TO YOUR RENDER URL
+        const BACKEND_URL = "https://oneece2boys.onrender.com"; 
 
         document.addEventListener('DOMContentLoaded', async () => {
             const token = localStorage.getItem('token');
-            if (!token) {
-                window.location.href = 'index.html';
-                return;
-            }
+            if (!token) { window.location.href = 'index.html'; return; }
 
-            // 2. LOAD USER DATA
             try {
                 const res = await fetch(`${BACKEND_URL}/api/profile`, {
                     headers: { 'Authorization': `Bearer ${token}` }
@@ -193,87 +70,43 @@
                 
                 if (res.ok) {
                     const user = await res.json();
+                    document.getElementById('display-name').innerText = user.fullName;
+                    document.getElementById('display-email').innerText = user.email;
                     document.getElementById('full-name').value = user.fullName;
                     document.getElementById('email').value = user.email;
                     document.getElementById('phone').value = user.phone || "";
                     document.getElementById('location').value = user.location || "";
-                    document.getElementById('display-name').innerText = user.fullName;
-                    document.getElementById('display-email').innerText = user.email;
-                    
-                    if(user.profilePic.startsWith('http')) {
-                        document.getElementById('profile-pic-preview').src = user.profilePic;
-                    } else {
-                        document.getElementById('profile-pic-preview').src = BACKEND_URL + user.profilePic;
-                    }
+                    if (user.profilePic) document.getElementById('pic-preview').src = user.profilePic;
                 } else {
-                    logout(); // Token probably expired
+                    alert("Session expired"); logout();
                 }
             } catch (err) {
-                console.error("Error loading profile:", err);
+                document.getElementById('display-name').innerText = "Error Loading";
+                console.error(err);
             }
         });
 
-        // 3. SAVE PROFILE CHANGES
-        document.getElementById('profile-form').addEventListener('submit', async (e) => {
+        document.getElementById('profile-form').onsubmit = async (e) => {
             e.preventDefault();
             const token = localStorage.getItem('token');
-            const saveBtn = document.getElementById('save-btn');
-            saveBtn.innerText = "Saving...";
-
             const updates = {
                 fullName: document.getElementById('full-name').value,
                 phone: document.getElementById('phone').value,
                 location: document.getElementById('location').value
             };
 
-            try {
-                const res = await fetch(`${BACKEND_URL}/api/profile`, {
-                    method: 'PUT',
-                    headers: { 
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${token}`
-                    },
-                    body: JSON.stringify(updates)
-                });
+            const res = await fetch(`${BACKEND_URL}/api/profile`, {
+                method: 'PUT',
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify(updates)
+            });
 
-                if (res.ok) {
-                    alert("Profile updated successfully!");
-                    location.reload();
-                } else {
-                    alert("Failed to update profile.");
-                }
-            } catch (err) {
-                alert("Connection error.");
-            } finally {
-                saveBtn.innerHTML = '<i class="fa-solid fa-save"></i> Save Changes';
-            }
-        });
-
-        // 4. UPLOAD PROFILE PICTURE
-        document.getElementById('file-input').addEventListener('change', async (e) => {
-            const file = e.target.files[0];
-            if (!file) return;
-
-            const token = localStorage.getItem('token');
-            const formData = new FormData();
-            formData.append('profilePic', file);
-
-            try {
-                const res = await fetch(`${BACKEND_URL}/api/upload`, {
-                    method: 'POST',
-                    headers: { 'Authorization': `Bearer ${token}` },
-                    body: formData
-                });
-
-                if (res.ok) {
-                    const data = await res.json();
-                    document.getElementById('profile-pic-preview').src = BACKEND_URL + data.filePath;
-                    alert("Picture updated!");
-                }
-            } catch (err) {
-                alert("Upload failed.");
-            }
-        });
+            if (res.ok) alert("Updated successfully!");
+            else alert("Update failed");
+        };
 
         function logout() {
             localStorage.removeItem('token');
