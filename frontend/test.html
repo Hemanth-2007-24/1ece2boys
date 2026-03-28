@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>I-ECE2-BOYS - Smart Field Monitor</title>
+  <link rel="stylesheet" href="style1.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="logo">🌾I-ECE2-Boys </div>
+    <div class="nav-links">
+      <a href="#features">AI</a>
+      <a href="#arduino">Arduino</a>
+      <a href="#pricing"></a>
+      <button class="btn-outline" onclick="showModal('login')">Login</button>
+      <button class="btn-primary" onclick="showModal('signup')">Sign Up</button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hex-grid"></div>
+    <div class="hero-content">
+      <h1>Smart Farming<br/><span class="glow">Starts Here</span></h1>
+      <p>Monitor your fields in real-time. Control pumps remotely. Connect your Arduino Uno.</p>
+      <button class="btn-primary large" onclick="showModal('signup')">Get Started Free</button>
+    </div>
+    <div class="cards-3d">
+      <div class="card float-1">☀️ Sunlight<br/><strong>87%</strong></div>
+      <div class="card float-2">💧 Moisture<br/><strong>62%</strong></div>
+      <div class="card float-3">⚙️ Pump<br/><strong>ON</strong></div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features" id="features">
+    <h2>What our project Does</h2>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="icon">☀️</div>
+        <h3>Sunlight Tracking</h3>
+        <p>Real-time light intensity from your field sensor, updated every second.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">💧</div>
+        <h3>Water Management</h3>
+        <p>Monitor soil moisture levels and automate irrigation triggers.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">⚙️</div>
+        <h3>Pump Control</h3>
+        <p>Toggle your water pump on/off directly from the dashboard.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">📡</div>
+        <h3>Arduino Uno Integration</h3>
+        <p>Connect your Arduino via USB Serial. No cloud middleman needed.</p>
+      </div>
+    </div>
+  </section>
+ 
+
+  <!-- FOOTER -->
+  <footer>
+    <p> · Built for Farmers · Powered by Arduino </p>
+  </footer>
+
+  <!-- MODAL -->
+  <div class="modal-overlay" id="modal-overlay" onclick="closeModal()">
+    <div class="modal" onclick="event.stopPropagation()">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div id="modal-login">
+        <h2>Login</h2>
+        <input type="email" placeholder="Email" />
+        <input type="password" placeholder="Password" />
+        <button class="btn-primary">Login</button>
+        <p>No account? <a href="#" onclick="showModal('signup')">Sign Up</a></p>
+      </div>
+      <div id="modal-signup" style="display:none">
+        <h2>Sign Up</h2>
+        <input type="text" placeholder="Full Name" />
+        <input type="email" placeholder="Email" />
+        <input type="password" placeholder="Password" />
+        <button class="btn-primary">Create Account</button>
+        <p>Have an account? <a href="#" onclick="showModal('login')">Login</a></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="script1.js"></script>
+</body>
+</html>
