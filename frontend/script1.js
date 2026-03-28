@@ -1,6 +1,6 @@
 // 1. SET YOUR BACKEND URL HERE
 // Change this to the URL of your Render Web Service (not the static site)
-const BACKEND_URL = "https://onece2boys.onrender.com"; 
+const BACKEND_URL = "https://oneece2boys.onrender.com"; 
 
 document.addEventListener('DOMContentLoaded', () => {
     
