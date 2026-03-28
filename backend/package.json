@@ -1,10 +1,8 @@
 {
-  "name": "smart-irrigation-server",
+  "name": "ece2boys-farming",
   "version": "1.0.0",
-  "description": "Backend for Smart Irrigation",
-  "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node backend/server.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
