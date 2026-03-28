@@ -1,4 +1,3 @@
-// server.js
 const express = require('express');
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
@@ -10,21 +9,27 @@ require('dotenv').config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const JWT_SECRET = 'your_super_secret_key_123';
+const JWT_SECRET = process.env.JWT_SECRET || 'your_super_secret_key_123';
 
-// Middleware
-app.use(express.json());
-app.use(cors());
-app.use(express.static(path.join(__dirname, '../public')));
-app.use('/uploads', express.static('uploads')); // Serves uploaded images
+// --- MIDDLEWARE ---
+app.use(express.json()); // Allows server to read JSON data
+app.use(cors());         // Prevents connection blocking
 
-// MongoDB Connection
+// Serve static files from the "public" folder (HTML, CSS, JS)
+app.use(express.static(path.join(__dirname, 'public')));
+
+// Serve uploaded images from the "uploads" folder
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
+// --- MONGODB CONNECTION ---
+// Using your connection string. Make sure 0.0.0.0/0 is set in Atlas!
 const MONGO_URI = "mongodb+srv://ahacks1ece2boys:ahacks1ece2boys@cluster0.8ecy7xk.mongodb.net/farmingDB?retryWrites=true&w=majority";
-mongoose.connect(MONGO_URI)
-    .then(() => console.log("MongoDB Connected"))
-    .catch(err => console.log("DB Connection Error:", err));
 
-// User Model
+mongoose.connect(MONGO_URI)
+    .then(() => console.log("✅ MongoDB Connected Successfully"))
+    .catch(err => console.error("❌ MongoDB Connection Error:", err));
+
+// --- MONGODB SCHEMA ---
 const UserSchema = new mongoose.Schema({
     fullName: { type: String, required: true },
     email: { type: String, required: true, unique: true },
@@ -36,7 +41,7 @@ const UserSchema = new mongoose.Schema({
 });
 const User = mongoose.model('User', UserSchema);
 
-// File Upload Config (Multer)
+// --- MULTER SETUP (For Profile Pictures) ---
 const storage = multer.diskStorage({
     destination: './uploads/',
     filename: (req, file, cb) => {
@@ -45,64 +50,110 @@ const storage = multer.diskStorage({
 });
 const upload = multer({ storage });
 
-// --- AUTH ROUTES ---
+// --- API ROUTES ---
 
-// Sign Up
+// 1. SIGNUP ROUTE
 app.post('/api/signup', async (req, res) => {
     try {
         const { fullName, email, password } = req.body;
+        
+        // Check if user already exists
+        const existingUser = await User.findOne({ email });
+        if (existingUser) {
+            return res.status(400).json({ error: "Email already in use" });
+        }
+
+        // Hash password and save
         const hashedPassword = await bcrypt.hash(password, 10);
         const newUser = new User({ fullName, email, password: hashedPassword });
         await newUser.save();
-        res.status(201).json({ message: "User created" });
+        
+        res.status(201).json({ message: "User created successfully" });
     } catch (err) {
-        res.status(400).json({ error: "Email already exists" });
+        console.error("Signup Error:", err);
+        res.status(500).json({ error: "Server error during signup" });
     }
 });
 
-// Login
+// 2. LOGIN ROUTE
 app.post('/api/login', async (req, res) => {
-    const { email, password } = req.body;
-    const user = await User.findOne({ email });
-    if (!user || !(await bcrypt.compare(password, user.password))) {
-        return res.status(401).json({ error: "Invalid credentials" });
+    try {
+        const { email, password } = req.body;
+        
+        // Find user
+        const user = await User.findOne({ email });
+        if (!user) {
+            return res.status(401).json({ error: "Invalid email or password" });
+        }
+
+        // Check password
+        const isMatch = await bcrypt.compare(password, user.password);
+        if (!isMatch) {
+            return res.status(401).json({ error: "Invalid email or password" });
+        }
+
+        // Generate Token
+        const token = jwt.sign({ userId: user._id }, JWT_SECRET, { expiresIn: '7d' });
+        
+        res.json({ token, user: { fullName: user.fullName, email: user.email } });
+    } catch (err) {
+        console.error("Login Error:", err);
+        res.status(500).json({ error: "Server error during login" });
     }
-    const token = jwt.sign({ userId: user._id }, JWT_SECRET);
-    res.json({ token, user });
 });
 
-// --- PROFILE ROUTES ---
-
-// Get Profile (Protected)
+// 3. GET PROFILE DATA
 app.get('/api/profile', async (req, res) => {
-    const token = req.headers.authorization?.split(' ')[1];
-    if (!token) return res.status(401).send("Unauthorized");
-    
     try {
+        const token = req.headers.authorization?.split(' ')[1];
+        if (!token) return res.status(401).json({ error: "Unauthorized access" });
+
         const decoded = jwt.verify(token, JWT_SECRET);
         const user = await User.findById(decoded.userId).select('-password');
+        
+        if (!user) return res.status(404).json({ error: "User not found" });
         res.json(user);
     } catch (err) {
-        res.status(401).send("Invalid Token");
+        res.status(401).json({ error: "Invalid or expired token" });
     }
 });
 
-// Update Profile
+// 4. UPDATE PROFILE DATA
 app.put('/api/profile', async (req, res) => {
-    const token = req.headers.authorization?.split(' ')[1];
-    const decoded = jwt.verify(token, JWT_SECRET);
-    const updates = req.body;
-    const user = await User.findByIdAndUpdate(decoded.userId, updates, { new: true });
-    res.json(user);
+    try {
+        const token = req.headers.authorization?.split(' ')[1];
+        const decoded = jwt.verify(token, JWT_SECRET);
+        
+        const updates = req.body;
+        const user = await User.findByIdAndUpdate(decoded.userId, updates, { new: true }).select('-password');
+        res.json(user);
+    } catch (err) {
+        res.status(500).json({ error: "Failed to update profile" });
+    }
 });
 
-// Upload Picture
+// 5. UPLOAD PROFILE PICTURE
 app.post('/api/upload', upload.single('profilePic'), async (req, res) => {
-    const token = req.headers.authorization?.split(' ')[1];
-    const decoded = jwt.verify(token, JWT_SECRET);
-    const picPath = `/uploads/${req.file.filename}`;
-    await User.findByIdAndUpdate(decoded.userId, { profilePic: picPath });
-    res.json({ filePath: picPath });
+    try {
+        const token = req.headers.authorization?.split(' ')[1];
+        const decoded = jwt.verify(token, JWT_SECRET);
+        
+        const picPath = `/uploads/${req.file.filename}`;
+        await User.findByIdAndUpdate(decoded.userId, { profilePic: picPath });
+        
+        res.json({ filePath: picPath });
+    } catch (err) {
+        res.status(500).json({ error: "Failed to upload image" });
+    }
 });
 
-app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
+// --- CATCH-ALL ROUTE ---
+// Sends the index.html file if a user goes to a random URL
+app.get('*', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
+// START SERVER
+app.listen(PORT, () => {
+    console.log(`🚀 Server is running on port ${PORT}`);
+});
