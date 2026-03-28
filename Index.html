@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> ECE2- Boys- Smart Irrigation System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1> I-ECE2-BOYS</h1>
+        <p>Your Smart Irrigation Partner</p>
+    </header>
+
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#dashboard">Dashboard</a>
+        <a href="#control-panel">Control Panel</a>
+        <a href="#about">About</a>
+    </nav>
+
+    <main id="home">
+        <section id="dashboard">
+            <h2>Live Data Dashboard</h2>
+            <div class="data-container">
+                <div class="data-card">
+                    <h3>Soil Moisture</h3>
+                    <p id="soil-moisture">--%</p>
+                </div>
+                <div class="data-card">
+                    <h3>Light Intensity</h3>
+                    <p id="light-intensity">-- lux</p>
+                </div>
+                <div class="data-card">
+                    <h3>Pump Status</h3>
+                    <p id="pump-status">OFF</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="control-panel">
+            <h2>Control Panel</h2>
+            <div class="control-container">
+                <button id="pump-toggle">Turn Pump ON</button>
+            </div>
+        </section>
+
+        <section id="plant-status">
+            <h2>Plant Status</h2>
+            <p id="status-message">Fetching data...</p>
+        </section>
+
+        <section id="about">
+            <h2>About the Project</h2>
+            <p>AgroSmart AI is a smart agriculture project designed to help farmers monitor and control their irrigation systems remotely. Using an Arduino Uno and various sensors, this system provides real-time data on soil moisture and light intensity, allowing for efficient water management.</p>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 AgroSmart AI</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
