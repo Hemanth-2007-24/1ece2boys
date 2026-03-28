@@ -16,7 +16,7 @@ app.use(express.json()); // Allows server to read JSON data
 app.use(cors());         // Prevents connection blocking
 
 // Serve static files from the "public" folder (HTML, CSS, JS)
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, '../public')));
 
 // Serve uploaded images from the "uploads" folder
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
