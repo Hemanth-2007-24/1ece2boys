@@ -4,22 +4,25 @@ const path = require('path');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Serve static files (CSS, JS, images) from the 'public' folder
-app.use(express.static(path.join(__dirname, 'public')));
+// Path to your frontend folder (goes up one level from 'backend', then into 'frontend')
+const frontendPath = path.join(__dirname, '../frontend');
+
+// Serve static files (CSS, JS, images) from the 'frontend' folder
+app.use(express.static(frontendPath));
 
 // Route: Main Dashboard (index.html)
 app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'index.html'));
+    res.sendFile(path.join(frontendPath, 'index.html'));
 });
 
 // Route: AI Monitor (home.html)
 app.get('/home', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'home.html'));
+    res.sendFile(path.join(frontendPath, 'home.html'));
 });
 
 // Route: User Profile (profile.html)
 app.get('/profile', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'profile.html'));
+    res.sendFile(path.join(frontendPath, 'profile.html'));
 });
 
 // 404 Fallback
@@ -29,5 +32,4 @@ app.use((req, res) => {
 
 app.listen(PORT, () => {
     console.log(`Server is running on port ${PORT}`);
-    console.log(`Visit: http://localhost:${PORT}`);
 });

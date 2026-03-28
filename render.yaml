@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: smart-irrigation-node
+    env: node
+    plan: free
+    # Navigate into backend to install dependencies
+    buildCommand: "cd backend && npm install"
+    # Start the server from the backend folder
+    startCommand: "node backend/server.js"
