@@ -1,5 +1,5 @@
-/// --- CONFIGURATION ---
-const BACKEND_URL = "https://oneece2boys.onrender.com";
+// --- CONFIGURATION ---
+const BACKEND_URL = "https://oneece2boys.onrender.com"; 
 
 // --- MODAL CONTROL ---
 function showModal(type) {
@@ -13,8 +13,8 @@ function closeModal() {
     document.getElementById('modal-overlay').style.display = 'none';
 }
 
-window.onclick = (e) => {
-    if (e.target == document.getElementById('modal-overlay')) closeModal();
+window.onclick = (e) => { 
+    if (e.target == document.getElementById('modal-overlay')) closeModal(); 
 };
 
 // --- MAIN LOGIC ---
@@ -33,17 +33,12 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (res.ok) {
                 const user = await res.json();
 
-                // Check if profile pic is a relative upload path or full URL
-                const profileImgSrc = (user.profilePic && user.profilePic.startsWith('/uploads')) 
-                    ? BACKEND_URL + user.profilePic 
-                    : user.profilePic;
-
                 // UPDATE NAVBAR: Profile Pic links to profile.html
                 navLinks.innerHTML = `
                     <a href="#features">Features</a>
                     <div style="display:flex; align-items:center; gap:15px; margin-left:15px;">
                         <a href="profile.html" style="display:flex; align-items:center;">
-                            <img src="${profileImgSrc}" alt="Profile" 
+                            <img src="${user.profilePic}" alt="Profile" 
                                  style="width:40px; height:40px; border-radius:50%; border:2px solid #14b8a6; object-fit:cover; cursor:pointer;">
                         </a>
                         <button onclick="logout()" class="btn-outline" style="color:#ff4444; border-color:#ff4444; padding:5px 10px;">Logout</button>
@@ -53,7 +48,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 if (heroBtn) {
                     heroBtn.innerText = "Go to Dashboard";
                     heroBtn.onclick = () => {
-                        window.location.href = 'index.html'; 
+                        window.location.href = 'inde.html'; 
                     };
                 }
             } else {
@@ -123,7 +118,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
         };
     }
-
 });
 
 // Helper for Logged Out state
