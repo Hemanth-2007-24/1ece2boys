@@ -200,43 +200,32 @@
 
   </main>
 
-  <script>
-    const BACKEND_URL = "https://oneece2boys.onrender.com"; 
-    const token = localStorage.getItem('token');
+ <script>
+    // --- 1. CONFIGURATION ---
+    const BACKEND_URL = "https://oneece2boys.onrender.com";
+    const GROQ_API_KEY = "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";
+    
+    // Using a CORS Proxy is the ONLY way to use Groq directly in Frontend
+    const PROXY = "https://corsproxy.io/?"; 
+    const GROQ_CHAT_URL = PROXY + encodeURIComponent("https://api.groq.com/openai/v1/chat/completions");
+    const GROQ_AUDIO_URL = PROXY + encodeURIComponent("https://api.groq.com/openai/v1/audio/transcriptions");
+
     let mediaRecorder, audioChunks = [], isRecording = false;
 
-    // --- PROTECT ROUTE & LOAD USER ---
-    document.addEventListener('DOMContentLoaded', async () => {
-        if (!token) { window.location.href = 'index.html'; return; }
-        
-        try {
-            const res = await fetch(`${BACKEND_URL}/api/profile`, {
-                headers: { 'Authorization': `Bearer ${token}` }
-            });
-            if (res.ok) {
-                const user = await res.json();
-                const pic = document.getElementById('nav-profile-pic');
-                pic.src = user.profilePic;
-                pic.style.display = 'block';
-            }
-        } catch(e) {}
-        
-        updateDashboard();
-        setInterval(updateDashboard, 5000);
-    });
-
-    // --- IOT & WEATHER UPDATES ---
+    // --- 2. DASHBOARD SYNC (Arduino + Weather) ---
     async function updateDashboard() {
         try {
-            // Arduino Data
+            // Fetch Arduino data from your Render Backend
             const sRes = await fetch(`${BACKEND_URL}/api/arduino/data`);
+            if (!sRes.ok) throw new Error("Backend Sleeping");
             const s = await sRes.json();
-            document.getElementById('val-soil').innerText = s.soil_moisture + "%";
-            document.getElementById('val-ldr').innerText = s.ldr_value;
-            document.getElementById('val-pump').innerText = s.pumpStatus;
+
+            document.getElementById('val-soil').innerText = (s.soil_moisture ?? "--") + "%";
+            document.getElementById('val-ldr').innerText = s.ldr_value ?? "--";
+            document.getElementById('val-pump').innerText = s.pumpStatus ?? "OFF";
             document.getElementById('val-pump').style.color = s.pumpStatus === "ON" ? "#00ff88" : "#f2c14e";
 
-            // Open-Meteo Data
+            // Fetch Satellite Weather (Vijayawada)
             const wRes = await fetch("https://api.open-meteo.com/v1/forecast?latitude=16.5062&longitude=80.6480&current=temperature_2m,relative_humidity_2m,wind_speed_10m&hourly=soil_temperature_0_to_7cm,soil_moisture_0_to_1cm&timezone=Asia%2FKolkata&forecast_days=1");
             const w = await wRes.json();
             const h = new Date().getHours();
@@ -249,73 +238,105 @@
 
             document.getElementById('status-text').innerText = "SYSTEM ACTIVE";
             document.getElementById('status-text').classList.remove('blink');
-            document.getElementById('last-updated').innerText = "SYNC: " + new Date().toLocaleTimeString();
-        } catch(e) {
-            document.getElementById('status-text').innerText = "LINK FAILED (Waking Server...)";
+            document.getElementById('status-dot').style.background = "#00ff88";
+
+        } catch(e) { 
+            console.warn("Connection Error:", e);
+            document.getElementById('status-text').innerText = "LINK FAILED (Waking Server...)"; 
+            document.getElementById('status-text').classList.add('blink');
+            document.getElementById('status-dot').style.background = "#ffcc00";
         }
     }
 
-    // --- CHAT LOGIC ---
-    function addMessage(role, text) {
+    // --- 3. GROQ AI CHAT ---
+    async function getGroqResponse(userMessage) {
+        // Collect current data for context
+        const soil = document.getElementById('val-soil').innerText;
+        const air = document.getElementById('w-temp').innerText;
+
+        const systemPrompt = `You are 1ECE2Boys AI Agri-Scientist. 
+        Current Farm Data: Arduino Soil: ${soil}, Ambient Temp: ${air}. 
+        Provide a scientific analysis and one advice for the farmer. 
+        Limit to 30 words. Professional tone. No emojis.`;
+
+        try {
+            const response = await fetch(GROQ_CHAT_URL, {
+                method: "POST",
+                headers: {
+                    "Authorization": `Bearer ${GROQ_API_KEY}`,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    model: "llama3-8b-8192", 
+                    messages: [
+                        { role: "system", content: systemPrompt },
+                        { role: "user", content: userMessage }
+                    ]
+                })
+            });
+            const data = await response.json();
+            return data.choices[0].message.content;
+        } catch (error) {
+            console.error("Groq Chat Error:", error);
+            return "Groq Link Failed. Check your internet or API limits.";
+        }
+    }
+
+    // --- 4. CHAT UI HELPERS ---
+    function addMsg(role, text) {
         const box = document.getElementById('chat-box');
-        const div = document.createElement('div');
-        div.className = `msg ${role}`;
-        div.innerText = text;
-        box.appendChild(div);
-        box.scrollTop = box.scrollHeight;
+        const d = document.createElement('div');
+        d.className = `msg ${role}`; d.innerText = text;
+        box.appendChild(d); box.scrollTop = box.scrollHeight;
     }
 
     async function sendChat() {
         const input = document.getElementById('chat-input');
-        const text = input.value.trim();
-        if(!text) return;
-        input.value = "";
-        addMessage('user', text);
-
-        try {
-            const res = await fetch(`${BACKEND_URL}/api/chat`, {
-                method: "POST",
-                headers: {"Content-Type": "application/json"},
-                body: JSON.stringify({ message: text })
-            });
-            const data = await res.json();
-            addMessage('ai', data.answer);
-            speak(data.answer);
-        } catch(e) { addMessage('ai', "Error connecting to AI core."); }
+        const text = input.value.trim(); if(!text) return;
+        input.value = ""; addMsg('user', text);
+        
+        const answer = await getGroqResponse(text);
+        addMsg('ai', answer);
+        speak(answer);
     }
 
-    // --- VOICE & SPEECH ---
-    function speak(text) {
-        window.speechSynthesis.cancel();
-        const msg = new SpeechSynthesisUtterance(text);
-        msg.rate = 1; msg.pitch = 1; 
-        window.speechSynthesis.speak(msg);
+    function speak(t) { 
+        window.speechSynthesis.cancel(); 
+        const m = new SpeechSynthesisUtterance(t); 
+        m.rate = 1.0; 
+        window.speechSynthesis.speak(m); 
     }
 
+    // --- 5. VOICE TRANSCRIPTION (GROQ WHISPER) ---
     async function toggleVoice() {
         const btn = document.getElementById('mic-btn');
         const label = document.getElementById('voice-label');
-
         if (!isRecording) {
-            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            mediaRecorder = new MediaRecorder(stream);
+            const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+            mediaRecorder = new MediaRecorder(s);
             audioChunks = [];
             mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
             mediaRecorder.onstop = async () => {
                 label.innerText = "TRANSCRIBING...";
-                const blob = new Blob(audioChunks);
-                const b64 = await blobToBase64(blob);
+                const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+                const formData = new FormData();
+                formData.append("file", audioBlob, "audio.wav");
+                formData.append("model", "whisper-large-v3");
+
                 try {
-                    const res = await fetch(`${BACKEND_URL}/api/voice-chat`, {
-                        method: "POST", headers: {"Content-Type": "application/json"},
-                        body: JSON.stringify({ audioData: b64 })
+                    const res = await fetch(GROQ_AUDIO_URL, {
+                        method: "POST",
+                        headers: { "Authorization": `Bearer ${GROQ_API_KEY}` },
+                        body: formData
                     });
                     const d = await res.json();
-                    addMessage('user', "[Voice]: " + d.transcription);
-                    addMessage('ai', d.answer);
-                    speak(d.answer);
-                    label.innerText = "Voice Standby";
-                } catch (err) { label.innerText = "Error!"; }
+                    if(d.text) {
+                        addMsg('user', "[Voice]: " + d.text);
+                        const answer = await getGroqResponse(d.text);
+                        addMsg('ai', answer); speak(answer);
+                    }
+                    label.innerText = "VOICE STANDBY";
+                } catch(e) { label.innerText = "TRANSCRIPTION FAIL"; }
             };
             mediaRecorder.start(); isRecording = true; btn.classList.add('active'); label.innerText = "LISTENING...";
         } else {
@@ -323,30 +344,9 @@
         }
     }
 
-    async function blobToBase64(blob) {
-        const ctx = new AudioContext();
-        const buf = await ctx.decodeAudioData(await blob.arrayBuffer());
-        const wav = encodeWAV(buf);
-        return btoa(String.fromCharCode(...new Uint8Array(wav)));
-    }
-
-    function encodeWAV(audio) {
-        const length = audio.length * 2 + 44;
-        const buffer = new ArrayBuffer(length), view = new DataView(buffer);
-        const set32 = (i, v) => view.setUint32(i, v, true);
-        const set16 = (i, v) => view.setUint16(i, v, true);
-        set32(0, 0x46464952); set32(4, length-8); set32(8, 0x45564157);
-        set32(12, 0x20746d66); set32(16, 16); set16(20, 1); set16(22, 1);
-        set32(24, audio.sampleRate); set32(28, audio.sampleRate * 2);
-        set16(32, 2); set16(34, 16); set32(36, 0x61746164); set32(40, length-44);
-        const samples = audio.getChannelData(0);
-        let offset = 44;
-        for (let i = 0; i < samples.length; i++, offset += 2) {
-            let s = Math.max(-1, Math.min(1, samples[i]));
-            view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
-        }
-        return buffer;
-    }
-  </script>
+    // Start Polling
+    setInterval(updateDashboard, 5000);
+    updateDashboard();
+</script>
 </body>
 </html>
