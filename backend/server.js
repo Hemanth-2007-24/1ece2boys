@@ -7,22 +7,17 @@ require('dotenv').config();
 
 const app = express();
 
-// ==========================================
-// 1. THE CORS FIX (CRITICAL)
-// ==========================================
-// This explicitly tells your backend to allow requests from your frontend URL
+// --- 1. THE CORS FIX ---
+// Allows your specific frontend to communicate with this backend
 app.use(cors({
-    origin: 'https://ece2boys-1.onrender.com', // Your exact frontend URL
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    origin: 'https://ece2boys-1.onrender.com', 
+    methods: ['GET', 'POST', 'PUT', 'DELETE'],
     credentials: true
 }));
 
-// This must come AFTER cors
 app.use(express.json()); 
 
-// ==========================================
-// 2. MONGODB CONNECTION
-// ==========================================
+// --- 2. MONGODB CONNECTION ---
 const MONGO_URI = process.env.MONGO_URI; 
 const JWT_SECRET = process.env.JWT_SECRET || "ece2boys_secret_123";
 
@@ -30,9 +25,7 @@ mongoose.connect(MONGO_URI)
     .then(() => console.log("✅ Connected to MongoDB Atlas"))
     .catch(err => console.error("❌ MongoDB connection error:", err));
 
-// ==========================================
-// 3. USER MODEL
-// ==========================================
+// --- 3. USER MODEL ---
 const userSchema = new mongoose.Schema({
     fullName: { type: String, required: true },
     email: { type: String, required: true, unique: true },
@@ -41,9 +34,7 @@ const userSchema = new mongoose.Schema({
 });
 const User = mongoose.model('User', userSchema);
 
-// ==========================================
-// 4. AUTH MIDDLEWARE
-// ==========================================
+// --- 4. AUTH MIDDLEWARE ---
 const authenticateToken = (req, res, next) => {
     const authHeader = req.headers['authorization'];
     const token = authHeader && authHeader.split(' ')[1];
@@ -55,9 +46,7 @@ const authenticateToken = (req, res, next) => {
     });
 };
 
-// ==========================================
-// 5. API ROUTES
-// ==========================================
+// --- 5. API ROUTES ---
 
 // SIGNUP
 app.post('/api/signup', async (req, res) => {
@@ -90,19 +79,18 @@ app.post('/api/login', async (req, res) => {
     }
 });
 
-// PROFILE
+// PROFILE (Gets data for the frontend)
 app.get('/api/profile', authenticateToken, async (req, res) => {
     try {
         const user = await User.findById(req.user.id).select('-password');
+        if (!user) return res.status(404).json({ message: "User not found" });
         res.json(user);
     } catch (error) {
         res.status(500).json({ message: "Error fetching profile" });
     }
 });
 
-// ==========================================
-// 6. START SERVER
-// ==========================================
+// --- 6. START SERVER ---
 const PORT = process.env.PORT || 10000;
 app.listen(PORT, () => {
     console.log(`🚀 Backend running on port ${PORT}`);

@@ -1,8 +1,7 @@
 // --- CONFIGURATION ---
-// IMPORTANT: Point this to your Web Service URL (the one that runs the server.js)
 const BACKEND_URL = "https://oneece2boys.onrender.com"; 
 
-// --- 1. MODAL FUNCTIONS ---
+// --- MODAL CONTROL ---
 function showModal(type) {
     const overlay = document.getElementById('modal-overlay');
     overlay.style.display = 'flex';
@@ -14,42 +13,61 @@ function closeModal() {
     document.getElementById('modal-overlay').style.display = 'none';
 }
 
-// Close modal when clicking outside the box
 window.onclick = (e) => { 
     if (e.target == document.getElementById('modal-overlay')) closeModal(); 
 };
 
-// --- 2. MAIN LOGIC ---
+// --- MAIN LOGIC ---
 document.addEventListener('DOMContentLoaded', async () => {
     const navLinks = document.getElementById('nav-links');
+    const heroBtn = document.getElementById('hero-btn'); // The "Get Started" button
     const token = localStorage.getItem('token');
 
-    // A. UPDATE UI IF LOGGED IN
+    // 1. UPDATE UI IF LOGGED IN
     if (token) {
         try {
             const res = await fetch(`${BACKEND_URL}/api/profile`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
+
             if (res.ok) {
                 const user = await res.json();
+
+                // UPDATE NAVBAR: Profile Pic links to profile.html
                 navLinks.innerHTML = `
                     <a href="#features">Features</a>
-                    <div style="display:flex; align-items:center; gap:10px; margin-left:15px;">
-                        <img src="${user.profilePic}" style="width:40px; height:40px; border-radius:50%; border:2px solid #14b8a6; cursor:pointer;">
-                        <button onclick="logout()" class="btn-outline" style="color:#ff4444; border-color:#ff4444;">Logout</button>
+                    <div style="display:flex; align-items:center; gap:15px; margin-left:15px;">
+                        <a href="profile.html" style="display:flex; align-items:center;">
+                            <img src="${user.profilePic}" alt="Profile" 
+                                 style="width:40px; height:40px; border-radius:50%; border:2px solid #14b8a6; object-fit:cover; cursor:pointer;">
+                        </a>
+                        <button onclick="logout()" class="btn-outline" style="color:#ff4444; border-color:#ff4444; padding:5px 10px;">Logout</button>
                     </div>`;
+
+                // UPDATE HERO BUTTON: If logged in, click goes to index.html (or dashboard)
+                if (heroBtn) {
+                    heroBtn.innerText = "Go to Dashboard";
+                    heroBtn.onclick = () => {
+                        window.location.href = 'index.html'; 
+                    };
+                }
             } else {
+                // If token is invalid, clear it
                 localStorage.removeItem('token');
+                setupLoggedOutHero(heroBtn);
             }
         } catch (e) {
-            console.log("Could not fetch profile. Backend might be asleep.");
+            console.log("Backend asleep or error fetching profile.");
+            setupLoggedOutHero(heroBtn);
         }
+    } else {
+        setupLoggedOutHero(heroBtn);
     }
 
-    // B. LOGIN SUBMIT
-    const loginBtn = document.getElementById('login-btn');
-    if (loginBtn) {
-        loginBtn.onclick = async () => {
+    // 2. LOGIN SUBMIT
+    const loginSubmit = document.getElementById('login-btn');
+    if (loginSubmit) {
+        loginSubmit.onclick = async () => {
             const email = document.getElementById('l-email').value;
             const password = document.getElementById('l-pass').value;
 
@@ -63,20 +81,20 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const data = await res.json();
                 if (res.ok) {
                     localStorage.setItem('token', data.token);
-                    window.location.reload();
+                    window.location.reload(); // Refresh to apply UI changes
                 } else {
                     alert(data.message || "Login failed");
                 }
             } catch (err) {
-                alert("Server error. Please wait 60 seconds for backend to wake up and try again.");
+                alert("Server error. Please wait 60 seconds and try again.");
             }
         };
     }
 
-    // C. SIGNUP SUBMIT
-    const signupBtn = document.getElementById('signup-btn');
-    if (signupBtn) {
-        signupBtn.onclick = async () => {
+    // 3. SIGNUP SUBMIT
+    const signupSubmit = document.getElementById('signup-btn');
+    if (signupSubmit) {
+        signupSubmit.onclick = async () => {
             const fullName = document.getElementById('s-name').value;
             const email = document.getElementById('s-email').value;
             const password = document.getElementById('s-pass').value;
@@ -96,13 +114,21 @@ document.addEventListener('DOMContentLoaded', async () => {
                     alert(data.message || "Signup failed");
                 }
             } catch (err) {
-                alert("Connection error. Check your internet or backend status.");
+                alert("Connection error.");
             }
         };
     }
 });
 
+// Helper for Logged Out state
+function setupLoggedOutHero(btn) {
+    if (btn) {
+        btn.innerText = "Get Started Free";
+        btn.onclick = () => showModal('signup');
+    }
+}
+
 function logout() {
     localStorage.removeItem('token');
-    window.location.reload();
+    window.location.href = 'index.html'; // Redirect to home on logout
 }
