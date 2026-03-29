@@ -3,19 +3,26 @@ const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const cors = require('cors');
-const path = require('path');
 require('dotenv').config();
 
 const app = express();
 
-// --- 1. MIDDLEWARE ---
-app.use(express.json());
+// ==========================================
+// 1. THE CORS FIX (CRITICAL)
+// ==========================================
+// This explicitly tells your backend to allow requests from your frontend URL
+app.use(cors({
+    origin: 'https://ece2boys-1.onrender.com', // Your exact frontend URL
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    credentials: true
+}));
 
-// IMPORTANT: This allows your frontend (ece2boys-1.onrender.com) 
-// to talk to this backend (1ece2boys.onrender.com)
-app.use(cors()); 
+// This must come AFTER cors
+app.use(express.json()); 
 
-// --- 2. MONGODB CONNECTION ---
+// ==========================================
+// 2. MONGODB CONNECTION
+// ==========================================
 const MONGO_URI = process.env.MONGO_URI; 
 const JWT_SECRET = process.env.JWT_SECRET || "ece2boys_secret_123";
 
@@ -23,7 +30,9 @@ mongoose.connect(MONGO_URI)
     .then(() => console.log("✅ Connected to MongoDB Atlas"))
     .catch(err => console.error("❌ MongoDB connection error:", err));
 
-// --- 3. USER MODEL ---
+// ==========================================
+// 3. USER MODEL
+// ==========================================
 const userSchema = new mongoose.Schema({
     fullName: { type: String, required: true },
     email: { type: String, required: true, unique: true },
@@ -32,7 +41,9 @@ const userSchema = new mongoose.Schema({
 });
 const User = mongoose.model('User', userSchema);
 
-// --- 4. AUTH MIDDLEWARE ---
+// ==========================================
+// 4. AUTH MIDDLEWARE
+// ==========================================
 const authenticateToken = (req, res, next) => {
     const authHeader = req.headers['authorization'];
     const token = authHeader && authHeader.split(' ')[1];
@@ -44,7 +55,9 @@ const authenticateToken = (req, res, next) => {
     });
 };
 
-// --- 5. API ROUTES ---
+// ==========================================
+// 5. API ROUTES
+// ==========================================
 
 // SIGNUP
 app.post('/api/signup', async (req, res) => {
@@ -87,7 +100,9 @@ app.get('/api/profile', authenticateToken, async (req, res) => {
     }
 });
 
-// --- 6. START SERVER ---
+// ==========================================
+// 6. START SERVER
+// ==========================================
 const PORT = process.env.PORT || 10000;
 app.listen(PORT, () => {
     console.log(`🚀 Backend running on port ${PORT}`);
