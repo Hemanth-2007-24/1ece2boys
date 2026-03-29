@@ -1,6 +1,6 @@
 // --- CONFIGURATION ---
 // IMPORTANT: Point this to your Web Service URL (the one that runs the server.js)
-const BACKEND_URL = "https://1ece2boys.onrender.com"; 
+const BACKEND_URL = "https://oneece2boys.onrender.com"; 
 
 // --- 1. MODAL FUNCTIONS ---
 function showModal(type) {
