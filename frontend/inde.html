@@ -232,7 +232,7 @@
                     const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
                     const formData = new FormData();
                     formData.append("file", audioBlob, "audio.wav");
-                    formData.append("model", "openrouter");
+                    formData.append("model", "openrouter/free");
 
                     try {
                         const res = await fetch(GROQ_AUDIO_URL, {
