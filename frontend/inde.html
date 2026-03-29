@@ -3,111 +3,94 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>1ECE2Boys AI | Advanced Monitor</title>
+  <title>1ECE2Boys AI | Monitor</title>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
   <style>
     :root { --primary: #00ff88; --secondary: #00d1ff; --accent: #f2c14e; --bg: #050505; --glass: rgba(15, 15, 15, 0.9); --border: rgba(0, 255, 136, 0.2); }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background-color: var(--bg); color: #e0e0e0; font-family: 'Rajdhani', sans-serif; overflow-x: hidden; background-image: radial-gradient(circle at 50% 50%, rgba(0, 255, 136, 0.05) 0%, transparent 80%), linear-gradient(rgba(20, 20, 20, 0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(20, 20, 20, 0.5) 1px, transparent 1px); background-size: 100% 100%, 30px 30px, 30px 30px; }
-    #navbar { display: flex; align-items: center; justify-content: space-between; padding: 15px 40px; background: var(--glass); border-bottom: 1px solid var(--border); backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 1000; }
-    .logo { font-family: 'Orbitron'; font-weight: 900; font-size: 22px; letter-spacing: 4px; color: var(--primary); text-shadow: 0 0 15px var(--primary); }
-    .status-indicator { display: flex; align-items: center; gap: 8px; font-size: 11px; letter-spacing: 2px; }
-    .dot { width: 8px; height: 8px; background: var(--primary); border-radius: 50%; box-shadow: 0 0 10px var(--primary); }
-    .dashboard { display: grid; grid-template-columns: 1.2fr 1fr; gap: 25px; padding: 25px; max-width: 1400px; margin: 0 auto; }
-    .card { background: var(--glass); border: 1px solid var(--border); border-radius: 4px; padding: 20px; transition: 0.3s; }
-    .card-header { font-family: 'Orbitron'; font-size: 12px; color: var(--secondary); margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 8px; display: flex; justify-content: space-between; }
+    body { background-color: var(--bg); color: #e0e0e0; font-family: 'Rajdhani', sans-serif; background-image: radial-gradient(circle at 50% 50%, rgba(0, 255, 136, 0.05) 0%, transparent 80%), linear-gradient(rgba(20, 20, 20, 0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(20, 20, 20, 0.5) 1px, transparent 1px); background-size: 100% 100%, 30px 30px, 30px 30px; }
+    #navbar { display: flex; align-items: center; justify-content: space-between; padding: 15px 40px; background: var(--glass); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 1000; }
+    .logo { font-family: 'Orbitron'; font-weight: 900; font-size: 22px; color: var(--primary); text-shadow: 0 0 15px var(--primary); }
+    .status { display: flex; align-items: center; gap: 8px; font-size: 11px; letter-spacing: 2px; }
+    .dot { width: 8px; height: 8px; background: var(--primary); border-radius: 50%; }
+    .dashboard { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; padding: 20px; max-width: 1400px; margin: 0 auto; }
+    .card { background: var(--glass); border: 1px solid var(--border); padding: 20px; border-radius: 4px; }
+    .card-header { font-family: 'Orbitron'; font-size: 11px; color: var(--secondary); border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 15px; }
     .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-    .stat-label { font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: 2px; }
-    .stat-value { font-family: 'Orbitron'; font-size: 32px; color: var(--primary); margin-top: 5px; }
-    .meteo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 20px; }
-    .meteo-item { background: rgba(0, 209, 255, 0.05); border: 1px solid rgba(0, 209, 255, 0.1); padding: 12px; border-radius: 4px; }
-    .meteo-label { font-size: 9px; color: var(--secondary); text-transform: uppercase; }
-    .meteo-val { font-size: 16px; font-weight: 700; margin-top: 4px; }
-    .chat-container { display: flex; flex-direction: column; height: 450px; }
-    .chat-messages { flex: 1; overflow-y: auto; padding: 15px; background: rgba(0,0,0,0.4); display: flex; flex-direction: column; gap: 12px; margin-bottom: 15px; border: 1px solid rgba(255,255,255,0.05); }
-    .msg { max-width: 85%; padding: 10px 15px; border-radius: 4px; font-size: 14px; line-height: 1.5; }
-    .msg.user { align-self: flex-end; background: var(--secondary); color: #000; font-weight: 600; }
-    .msg.ai { align-self: flex-start; background: rgba(255,255,255,0.05); border-left: 3px solid var(--primary); }
-    .input-area { display: flex; gap: 10px; }
-    input { flex: 1; background: transparent; border: 1px solid var(--border); padding: 12px; color: white; border-radius: 4px; outline: none; }
-    .btn-send { background: var(--primary); color: #000; border: none; padding: 0 20px; font-family: 'Orbitron'; font-weight: bold; cursor: pointer; }
-    .mic-btn { width: 70px; height: 70px; border-radius: 50%; border: 2px solid var(--secondary); background: transparent; color: var(--secondary); font-size: 25px; cursor: pointer; margin: 10px auto; display: block; }
-    .mic-btn.active { background: var(--primary); color: #000; border-color: var(--primary); box-shadow: 0 0 30px var(--primary); animation: pulse 1s infinite; }
-    @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+    .stat-val { font-family: 'Orbitron'; font-size: 32px; color: var(--primary); }
+    .meteo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .meteo-item { background: rgba(0, 209, 255, 0.05); padding: 10px; border: 1px solid rgba(0, 209, 255, 0.1); }
+    .chat-box { height: 350px; overflow-y: auto; background: rgba(0,0,0,0.4); padding: 15px; display: flex; flex-direction: column; gap: 10px; border: 1px solid var(--border); }
+    .msg { max-width: 80%; padding: 10px; border-radius: 4px; font-size: 14px; }
+    .msg.ai { align-self: flex-start; background: rgba(255,255,255,0.05); border-left: 2px solid var(--primary); }
+    .msg.user { align-self: flex-end; background: var(--secondary); color: #000; font-weight: bold; }
+    .input-area { display: flex; gap: 10px; margin-top: 10px; }
+    input { flex: 1; background: transparent; border: 1px solid var(--border); padding: 10px; color: white; }
+    button { background: var(--primary); border: none; padding: 10px 20px; font-family: 'Orbitron'; font-weight: bold; cursor: pointer; }
+    .mic-btn { width: 60px; height: 60px; border-radius: 50%; border: 2px solid var(--secondary); background: transparent; color: var(--secondary); font-size: 24px; cursor: pointer; margin: 10px auto; display: block; }
+    .mic-btn.active { background: var(--primary); color: #000; box-shadow: 0 0 20px var(--primary); }
     .blink { animation: blink 1.5s infinite; }
     @keyframes blink { 50% { opacity: 0; } }
   </style>
 </head>
 <body>
 
-  <header id="navbar">
+<header id="navbar">
     <div class="logo">1ECE2BOYS AI</div>
-    <div class="status-indicator">
+    <div class="status">
         <div class="dot blink" id="status-dot"></div>
-        <span id="status-text">CORE STANDBY</span>
+        <span id="status-text">CONNECTING...</span>
     </div>
-  </header>
+</header>
 
-  <main class="dashboard">
+<main class="dashboard">
     <section>
-      <div class="card">
-        <div class="card-header">
-            <span>LOCAL ARDUINO SENSORS</span>
-            <span id="last-updated" style="font-size: 9px; color: #555;">...</span>
+        <div class="card">
+            <div class="card-header">LOCAL ARDUINO SENSORS</div>
+            <div class="stat-grid">
+                <div><small>SOIL MOISTURE</small><div class="stat-val" id="val-soil">--%</div></div>
+                <div><small>PUMP STATUS</small><div class="stat-val" id="val-pump" style="color:var(--accent)">OFF</div></div>
+                <div><small>FIELD TEMP</small><div class="stat-val" id="val-temp">--°C</div></div>
+                <div><small>HUMIDITY</small><div class="stat-val" id="val-hum">--%</div></div>
+            </div>
         </div>
-        <div class="stat-grid">
-          <div class="stat-box">
-            <div class="stat-label">Soil Moisture</div>
-            <div class="stat-value" id="val-soil">--%</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Pump Status</div>
-            <div class="stat-value" id="val-pump" style="color: var(--accent);">OFF</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Field Temp</div>
-            <div class="stat-value" id="val-temp">--°C</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Humidity</div>
-            <div class="stat-value" id="val-hum">--%</div>
-          </div>
+        <div class="card" style="margin-top: 20px;">
+            <div class="card-header">SATELLITE DATA (VIJAYAWADA)</div>
+            <div class="meteo-grid" id="meteo-ui">
+                <div class="meteo-item"><small>SAT. MOIST</small><div id="w-soil">--</div></div>
+                <div class="meteo-item"><small>SOIL TEMP</small><div id="w-soil-temp">--</div></div>
+                <div class="meteo-item"><small>WIND SPEED</small><div id="w-wind">--</div></div>
+                <div class="meteo-item"><small>WIND DIR</small><div id="w-dir">--</div></div>
+                <div class="meteo-item"><small>AIR TEMP</small><div id="w-temp">--</div></div>
+                <div class="meteo-item"><small>AIR HUM</small><div id="w-hum">--</div></div>
+            </div>
         </div>
-      </div>
-
-      <div class="card" style="margin-top: 25px;">
-        <div class="card-header">SATELLITE DATA (VIJAYAWADA)</div>
-        <div class="meteo-grid">
-            <div class="meteo-item"><div class="meteo-label">Sat. Moisture</div><div class="meteo-val" id="w-soil">--</div></div>
-            <div class="meteo-item"><div class="meteo-label">Soil Temp</div><div class="meteo-val" id="w-soil-temp">--</div></div>
-            <div class="meteo-item"><div class="meteo-label">Wind Speed</div><div class="meteo-val" id="w-wind">--</div></div>
-            <div class="meteo-item"><div class="meteo-label">Wind Direction</div><div class="meteo-val" id="w-dir">--</div></div>
-            <div class="meteo-item"><div class="meteo-label">Ambient Temp</div><div class="meteo-val" id="w-temp">--</div></div>
-            <div class="meteo-item"><div class="meteo-label">Air Humidity</div><div class="meteo-val" id="w-hum">--</div></div>
-        </div>
-      </div>
     </section>
 
     <section>
-      <div class="card chat-container">
-        <div class="card-header">AI ANALYSIS CORE</div>
-        <div class="chat-messages" id="chat-box"></div>
-        <div class="input-area">
-            <input type="text" id="chat-input" placeholder="Type query...">
-            <button class="btn-send" onclick="sendChat()">SEND</button>
+        <div class="card">
+            <div class="card-header">AI ANALYSIS CORE</div>
+            <div class="chat-box" id="chat-box">
+                <div class="msg ai">1ECE2Boys AI Online. Waiting for farm telemetry analysis request...</div>
+            </div>
+            <div class="input-area">
+                <input type="text" id="chat-input" placeholder="Ask AI about irrigation...">
+                <button onclick="sendChat()">SEND</button>
+            </div>
+            <button class="mic-btn" id="mic-btn" onclick="toggleVoice()">🎤</button>
         </div>
-        <button class="mic-btn" id="mic-btn" onclick="toggleVoice()">🎤</button>
-        <div style="text-align: center; font-size: 10px; color: #555; margin-top: 5px;" id="voice-label">VOICE STANDBY</div>
-      </div>
     </section>
-  </main>
+</main>
 
-  <script>
-    const BACKEND_URL = "https://ece2boys-1.onrender.com"; 
-    let mediaRecorder, audioChunks = [], isRecording = false;
+<script>
+    // --- DYNAMIC BACKEND DETECTION ---
+    const BACKEND_URL = window.location.origin.includes("localhost") 
+        ? "http://localhost:5000" 
+        : window.location.origin.replace("/inde.html", "");
 
     async function updateDashboard() {
         try {
+            // Arduino Data
             const sRes = await fetch(`${BACKEND_URL}/api/arduino/data`);
             const s = await sRes.json();
             document.getElementById('val-soil').innerText = s.soilMoisture + "%";
@@ -116,6 +99,7 @@
             document.getElementById('val-pump').innerText = s.pumpStatus;
             document.getElementById('val-pump').style.color = s.pumpStatus === "ON" ? "#00ff88" : "#f2c14e";
 
+            // Weather Data
             const wRes = await fetch("https://api.open-meteo.com/v1/forecast?latitude=16.5062&longitude=80.6480&current=temperature_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m&hourly=soil_temperature_0_to_7cm,soil_moisture_0_to_1cm&timezone=Asia%2FKolkata&forecast_days=1");
             const w = await wRes.json();
             const h = new Date().getHours();
@@ -124,94 +108,40 @@
             document.getElementById('w-hum').innerText = (w.current.relative_humidity_2m ?? "--") + "%";
             document.getElementById('w-wind').innerText = (w.current.wind_speed_10m ?? "--") + " km/h";
             document.getElementById('w-dir').innerText = (w.current.wind_direction_10m ?? "--") + "°";
-            
-            // Safe Fix for NULL Hourly Data
-            const sMoist = w.hourly.soil_moisture_0_to_1cm[h];
-            const sTemp = w.hourly.soil_temperature_0_to_7cm[h];
-            document.getElementById('w-soil').innerText = (sMoist !== null ? sMoist : "N/A") + " m³/m³";
-            document.getElementById('w-soil-temp').innerText = (sTemp !== null ? sTemp : "N/A") + "°C";
+            document.getElementById('w-soil').innerText = (w.hourly.soil_moisture_0_to_1cm[h] ?? "N/A");
+            document.getElementById('w-soil-temp').innerText = (w.hourly.soil_temperature_0_to_7cm[h] ?? "N/A") + "°C";
 
             document.getElementById('status-text').innerText = "SYSTEM ACTIVE";
+            document.getElementById('status-dot').style.background = "#00ff88";
             document.getElementById('status-dot').classList.remove('blink');
-            document.getElementById('last-updated').innerText = "SYNCED: " + new Date().toLocaleTimeString();
-        } catch(e) { document.getElementById('status-text').innerText = "LINK FAILED"; }
+        } catch(e) {
+            document.getElementById('status-text').innerText = "LINK FAILED (Waking Server...)";
+            document.getElementById('status-dot').style.background = "#ff4444";
+        }
     }
 
-    function addMessage(role, text) {
-        const box = document.getElementById('chat-box');
-        const div = document.createElement('div');
-        div.className = `msg ${role}`;
-        div.innerText = text;
-        box.appendChild(div);
-        box.scrollTop = box.scrollHeight;
+    function addMsg(role, text) {
+        const b = document.getElementById('chat-box');
+        const d = document.createElement('div');
+        d.className = `msg ${role}`; d.innerText = text;
+        b.appendChild(d); b.scrollTop = b.scrollHeight;
     }
 
     async function sendChat() {
-        const input = document.getElementById('chat-input');
-        if(!input.value.trim()) return;
-        const msg = input.value; input.value = "";
-        addMessage('user', msg);
+        const i = document.getElementById('chat-input');
+        const t = i.value.trim(); if(!t) return;
+        i.value = ""; addMsg('user', t);
         try {
-            const res = await fetch(`${BACKEND_URL}/api/chat`, { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ message: msg }) });
-            const d = await res.json();
-            addMessage('ai', d.answer);
+            const res = await fetch(`${BACKEND_URL}/api/chat`, { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({message: t}) });
+            const d = await res.json(); addMsg('ai', d.answer);
             speak(d.answer);
-        } catch(e) { addMessage('ai', "Core Connection Lost."); }
+        } catch(e) { addMsg('ai', "Core connection failed."); }
     }
 
     function speak(t) { window.speechSynthesis.cancel(); const m = new SpeechSynthesisUtterance(t); window.speechSynthesis.speak(m); }
 
-    async function toggleVoice() {
-        const btn = document.getElementById('mic-btn');
-        const lab = document.getElementById('voice-label');
-        if (!isRecording) {
-            const s = await navigator.mediaDevices.getUserMedia({ audio: true });
-            mediaRecorder = new MediaRecorder(s);
-            audioChunks = [];
-            mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
-            mediaRecorder.onstop = async () => {
-                lab.innerText = "UPLOADING...";
-                const blob = new Blob(audioChunks);
-                const b64 = await blobToBase64(blob);
-                try {
-                    const res = await fetch(`${BACKEND_URL}/api/voice-chat`, { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ audioData: b64 }) });
-                    const d = await res.json();
-                    addMessage('user', "[Voice]: " + d.transcription);
-                    addMessage('ai', d.answer); speak(d.answer);
-                    lab.innerText = "VOICE STANDBY";
-                } catch(e) { lab.innerText = "UPLOAD FAIL"; }
-            };
-            mediaRecorder.start(); isRecording = true; btn.classList.add('active'); lab.innerText = "LISTENING...";
-        } else { mediaRecorder.stop(); isRecording = false; btn.classList.remove('active'); }
-    }
-
-    async function blobToBase64(b) {
-        const ctx = new AudioContext();
-        const buf = await ctx.decodeAudioData(await b.arrayBuffer());
-        const wav = encodeWAV(buf);
-        return btoa(String.fromCharCode(...new Uint8Array(wav)));
-    }
-
-    function encodeWAV(audio) {
-        const length = audio.length * 2 + 44;
-        const buffer = new ArrayBuffer(length), view = new DataView(buffer);
-        const set32 = (i, v) => view.setUint32(i, v, true);
-        const set16 = (i, v) => view.setUint16(i, v, true);
-        set32(0, 0x46464952); set32(4, length-8); set32(8, 0x45564157);
-        set32(12, 0x20746d66); set32(16, 16); set16(20, 1); set16(22, 1);
-        set32(24, audio.sampleRate); set32(28, audio.sampleRate * 2);
-        set16(32, 2); set16(34, 16); set32(36, 0x61746164); set32(40, length-44);
-        const samples = audio.getChannelData(0);
-        let offset = 44;
-        for (let i = 0; i < samples.length; i++, offset += 2) {
-            let s = Math.max(-1, Math.min(1, samples[i]));
-            view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
-        }
-        return buffer;
-    }
-
     setInterval(updateDashboard, 5000);
     updateDashboard();
-  </script>
+</script>
 </body>
 </html>
