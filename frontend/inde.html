@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -201,15 +202,21 @@
   </main>
 
  <script>
-   <script>
     // --- 1. CONFIGURATION ---
     const BACKEND_URL = "https://oneece2boys.onrender.com";
+    const GROQ_API_KEY = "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";
+    
+    // Using a CORS Proxy is the ONLY way to use Groq directly in Frontend
+    const PROXY = "https://corsproxy.io/?"; 
+    const GROQ_CHAT_URL = PROXY + encodeURIComponent("https://api.groq.com/openai/v1/chat/completions");
+    const GROQ_AUDIO_URL = PROXY + encodeURIComponent("https://api.groq.com/openai/v1/audio/transcriptions");
 
     let mediaRecorder, audioChunks = [], isRecording = false;
 
-    // --- 2. DASHBOARD SYNC (UNCHANGED) ---
+    // --- 2. DASHBOARD SYNC (Arduino + Weather) ---
     async function updateDashboard() {
         try {
+            // Fetch Arduino data from your Render Backend
             const sRes = await fetch(`${BACKEND_URL}/api/arduino/data`);
             if (!sRes.ok) throw new Error("Backend Sleeping");
             const s = await sRes.json();
@@ -219,7 +226,7 @@
             document.getElementById('val-pump').innerText = s.pumpStatus ?? "OFF";
             document.getElementById('val-pump').style.color = s.pumpStatus === "ON" ? "#00ff88" : "#f2c14e";
 
-            // Weather (unchanged)
+            // Fetch Satellite Weather (Vijayawada)
             const wRes = await fetch("https://api.open-meteo.com/v1/forecast?latitude=16.5062&longitude=80.6480&current=temperature_2m,relative_humidity_2m,wind_speed_10m&hourly=soil_temperature_0_to_7cm,soil_moisture_0_to_1cm&timezone=Asia%2FKolkata&forecast_days=1");
             const w = await wRes.json();
             const h = new Date().getHours();
@@ -232,54 +239,64 @@
 
             document.getElementById('status-text').innerText = "SYSTEM ACTIVE";
             document.getElementById('status-text').classList.remove('blink');
+            document.getElementById('status-dot').style.background = "#00ff88";
 
         } catch(e) { 
             console.warn("Connection Error:", e);
             document.getElementById('status-text').innerText = "LINK FAILED (Waking Server...)"; 
             document.getElementById('status-text').classList.add('blink');
+            document.getElementById('status-dot').style.background = "#ffcc00";
         }
     }
 
-    // --- 3. AI CHAT (UPDATED TO BACKEND) ---
-    async function getAIResponse(userMessage) {
+    // --- 3. GROQ AI CHAT ---
+    async function getGroqResponse(userMessage) {
+        // Collect current data for context
+        const soil = document.getElementById('val-soil').innerText;
+        const air = document.getElementById('w-temp').innerText;
+
+        const systemPrompt = `You are 1ECE2Boys AI Agri-Scientist. 
+        Current Farm Data: Arduino Soil: ${soil}, Ambient Temp: ${air}. 
+        Provide a scientific analysis and one advice for the farmer. 
+        Limit to 30 words. Professional tone. No emojis.`;
+
         try {
-            const res = await fetch(`${BACKEND_URL}/api/chat`, {
+            const response = await fetch(GROQ_CHAT_URL, {
                 method: "POST",
                 headers: {
+                    "Authorization": `Bearer ${GROQ_API_KEY}`,
                     "Content-Type": "application/json"
                 },
-                body: JSON.stringify({ message: userMessage })
+                body: JSON.stringify({
+                    model: "llama3-8b-8192", 
+                    messages: [
+                        { role: "system", content: systemPrompt },
+                        { role: "user", content: userMessage }
+                    ]
+                })
             });
-
-            const data = await res.json();
-            return data.answer || "AI error";
-
+            const data = await response.json();
+            return data.choices[0].message.content;
         } catch (error) {
-            console.error("AI Error:", error);
-            return "Server unreachable.";
+            console.error("Groq Chat Error:", error);
+            return "Groq Link Failed. Check your internet or API limits.";
         }
     }
 
-    // --- 4. CHAT UI ---
+    // --- 4. CHAT UI HELPERS ---
     function addMsg(role, text) {
         const box = document.getElementById('chat-box');
         const d = document.createElement('div');
-        d.className = `msg ${role}`;
-        d.innerText = text;
-        box.appendChild(d);
-        box.scrollTop = box.scrollHeight;
+        d.className = `msg ${role}`; d.innerText = text;
+        box.appendChild(d); box.scrollTop = box.scrollHeight;
     }
 
     async function sendChat() {
         const input = document.getElementById('chat-input');
-        const text = input.value.trim();
-        if (!text) return;
-
-        input.value = "";
-        addMsg('user', text);
-        addMsg('ai', "Analyzing...");
-
-        const answer = await getAIResponse(text);
+        const text = input.value.trim(); if(!text) return;
+        input.value = ""; addMsg('user', text);
+        
+        const answer = await getGroqResponse(text);
         addMsg('ai', answer);
         speak(answer);
     }
@@ -287,77 +304,50 @@
     function speak(t) { 
         window.speechSynthesis.cancel(); 
         const m = new SpeechSynthesisUtterance(t); 
+        m.rate = 1.0; 
         window.speechSynthesis.speak(m); 
     }
 
-    // --- 5. VOICE (UPDATED TO BACKEND) ---
+    // --- 5. VOICE TRANSCRIPTION (GROQ WHISPER) ---
     async function toggleVoice() {
         const btn = document.getElementById('mic-btn');
         const label = document.getElementById('voice-label');
-
         if (!isRecording) {
             const s = await navigator.mediaDevices.getUserMedia({ audio: true });
             mediaRecorder = new MediaRecorder(s);
             audioChunks = [];
-
             mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
-
             mediaRecorder.onstop = async () => {
-                label.innerText = "PROCESSING...";
+                label.innerText = "TRANSCRIBING...";
+                const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+                const formData = new FormData();
+                formData.append("file", audioBlob, "audio.wav");
+                formData.append("model", "whisper-large-v3");
 
-                const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
-
-                const reader = new FileReader();
-                reader.readAsDataURL(audioBlob);
-
-                reader.onloadend = async () => {
-                    const base64Audio = reader.result.split(',')[1];
-
-                    try {
-                        const res = await fetch(`${BACKEND_URL}/api/voice-chat`, {
-                            method: "POST",
-                            headers: {
-                                "Content-Type": "application/json"
-                            },
-                            body: JSON.stringify({
-                                audioData: base64Audio
-                            })
-                        });
-
-                        const data = await res.json();
-
-                        if (data.success) {
-                            addMsg('user', "[Voice]: " + data.transcription);
-                            addMsg('ai', data.answer);
-                            speak(data.answer);
-                        } else {
-                            addMsg('ai', "Voice failed.");
-                        }
-
-                        label.innerText = "VOICE STANDBY";
-
-                    } catch (e) {
-                        label.innerText = "ERROR";
+                try {
+                    const res = await fetch(GROQ_AUDIO_URL, {
+                        method: "POST",
+                        headers: { "Authorization": `Bearer ${GROQ_API_KEY}` },
+                        body: formData
+                    });
+                    const d = await res.json();
+                    if(d.text) {
+                        addMsg('user', "[Voice]: " + d.text);
+                        const answer = await getGroqResponse(d.text);
+                        addMsg('ai', answer); speak(answer);
                     }
-                };
+                    label.innerText = "VOICE STANDBY";
+                } catch(e) { label.innerText = "TRANSCRIPTION FAIL"; }
             };
-
-            mediaRecorder.start();
-            isRecording = true;
-            btn.classList.add('active');
-            label.innerText = "LISTENING...";
-
+            mediaRecorder.start(); isRecording = true; btn.classList.add('active'); label.innerText = "LISTENING...";
         } else {
-            mediaRecorder.stop();
-            isRecording = false;
-            btn.classList.remove('active');
+            mediaRecorder.stop(); isRecording = false; btn.classList.remove('active');
         }
     }
 
-    // --- START ---
+    // Start Polling
     setInterval(updateDashboard, 5000);
     updateDashboard();
-</script>
 </script>
 </body>
 </html>
