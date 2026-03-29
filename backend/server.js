@@ -1,128 +1,130 @@
-require('dotenv').config();
 const express = require('express');
-const cors = require('cors');
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const path = require('path');
+const cors = require('cors');
+require('dotenv').config();
 
 const app = express();
 
-// --- FIXED CONNECTION SETTINGS ---
-app.use(cors()); // Crucial: Allows frontend to connect
-app.use(express.json({ limit: '50mb' }));
+// --- 1. THE CORS FIX ---
+// Allows your specific frontend to communicate with this backend
+app.use(cors({
+    origin: 'https://ece2boys-1.onrender.com', // Replace with your frontend URL
+    methods: ['GET', 'POST', 'PUT', 'DELETE'],
+    credentials: true
+}));
 
-// Health Check Route
-app.get('/', (req, res) => res.send("1ECE2Boys AI Server is Online"));
+app.use(express.json()); // Parses JSON payloads
 
-// --- DATABASE ---
-mongoose.connect(process.env.MONGO_URI)
-    .then(() => console.log('✅ MongoDB Connected'))
-    .catch(err => console.error('❌ MongoDB Error:', err));
+// --- 2. MONGODB CONNECTION ---
+const MONGO_URI = process.env.MONGO_URI; // Ensure this is set in your environment
+const JWT_SECRET = process.env.JWT_SECRET || "ece2boys_secret_123";
 
+mongoose.connect(MONGO_URI)
+    .then(() => console.log("✅ Connected to MongoDB Atlas"))
+    .catch(err => console.error("❌ MongoDB connection error:", err));
+
+// --- 3. USER MODEL ---
 const userSchema = new mongoose.Schema({
-    fullName: String,
-    email: { type: String, unique: true },
-    password: { type: String },
-    phone: { type: String, default: '' },
-    location: { type: String, default: '' },
-    profilePic: { type: String, default: 'https://ui-avatars.com/api/?name=User&background=14b8a6&color=fff' }
+    fullName: { type: String, required: true },
+    email: { type: String, required: true, unique: true },
+    password: { type: String, required: true },
+    profilePic: { type: String, default: "https://cdn-icons-png.flaticon.com/512/149/149071.png" }
 });
 const User = mongoose.model('User', userSchema);
 
-// --- ARDUINO LIVE DATA ---
-let latestFarmData = {
-    soilMoisture: 45,
-    temperature: 28,
-    humidity: 60,
-    pumpStatus: "OFF",
-    timestamp: new Date()
+// --- 4. AUTH MIDDLEWARE ---
+const authenticateToken = (req, res, next) => {
+    const authHeader = req.headers['authorization'];
+    const token = authHeader && authHeader.split(' ')[1];
+    if (!token) return res.sendStatus(401);
+    jwt.verify(token, JWT_SECRET, (err, user) => {
+        if (err) return res.sendStatus(403);
+        req.user = user;
+        next();
+    });
 };
 
-// ==========================================
-//           AI ANALYSIS LOGIC (FIXED)
-// ==========================================
+// --- 5. API ROUTES ---
 
-async function getAgriAIResponse(userQuery) {
-    try {
-        // Fetch Agricultural Weather (Vijayawada)
-        const weatherURL = "https://api.open-meteo.com/v1/forecast?latitude=16.5062&longitude=80.6480&current=temperature_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m&hourly=soil_temperature_0_to_7cm,soil_moisture_0_to_1cm&timezone=Asia%2FKolkata&forecast_days=1";
-        
-        const weatherRes = await fetch(weatherURL);
-        const w = await weatherRes.json();
-        const hIdx = new Date().getHours();
-
-        // Safe extraction of potentially null values
-        const satMoist = w.hourly?.soil_moisture_0_to_1cm?.[hIdx] ?? "N/A";
-        const satSoilTemp = w.hourly?.soil_temperature_0_to_7cm?.[hIdx] ?? "N/A";
-        const airTemp = w.current?.temperature_2m ?? "N/A";
-
-        const systemPrompt = `
-        IDENTITY: You are "1ECE2Boys AI".
-        LOCAL DATA: Soil ${latestFarmData.soilMoisture}%, Temp ${latestFarmData.temperature}°C, Pump ${latestFarmData.pumpStatus}.
-        SATELLITE DATA: Air Temp ${airTemp}°C, Soil Temp ${satSoilTemp}°C, Sat. Moisture ${satMoist}.
-        TASK: Analyze data and answer the user query: "${userQuery}". Give 1 scientific tip. Max 35 words. Professional tone. No emojis.
-        `;
-
-        const aiRes = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-            method: "POST",
-            headers: {
-                "Authorization": `Bearer ${process.env.OPENROUTER_API_KEY}`,
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                "model": "openai/gpt-4o-mini",
-                "messages": [{ "role": "system", "content": systemPrompt }, { "role": "user", "content": userQuery }]
-            })
-        });
-
-        const data = await aiRes.json();
-        return data.choices?.[0]?.message?.content || "AI is calibrating. Please re-send query.";
-
-    } catch (err) {
-        console.error("AI Error:", err);
-        return "System Link unstable. Checking satellite telemetry...";
-    }
-}
-
-// ==========================================
-//                 API ROUTES
-// ==========================================
-
-app.post('/api/arduino/update', (req, res) => {
-    const { soil, temp, hum, pump } = req.body;
-    latestFarmData = { soilMoisture: soil, temperature: temp, humidity: hum, pumpStatus: pump, timestamp: new Date() };
-    res.json({ success: true });
-});
-
-app.get('/api/arduino/data', (req, res) => res.json(latestFarmData));
-
-app.post('/api/chat', async (req, res) => {
-    const { message } = req.body;
-    const answer = await getAgriAIResponse(message);
-    res.json({ success: true, answer });
-});
-
-// Authentication Routes
+// SIGNUP
 app.post('/api/signup', async (req, res) => {
     try {
         const { fullName, email, password } = req.body;
-        const hashed = await bcrypt.hash(password, 10);
-        const user = new User({ fullName, email, password: hashed });
-        await user.save();
-        res.status(201).json({ success: true });
-    } catch (e) { res.status(400).json({ message: "Error" }); }
+        const existingUser = await User.findOne({ email });
+        if (existingUser) return res.status(400).json({ message: "User already exists" });
+
+        const hashedPassword = await bcrypt.hash(password, 10);
+        const newUser = new User({ fullName, email, password: hashedPassword });
+        await newUser.save();
+        res.status(201).json({ message: "Signup successful" });
+    } catch (error) {
+        console.error("Signup error:", error);  // Log the error on the server
+        res.status(500).json({ message: "Server error during signup" });
+    }
 });
 
+// LOGIN
 app.post('/api/login', async (req, res) => {
-    const { email, password } = req.body;
-    const user = await User.findOne({ email });
-    if (user && await bcrypt.compare(password, user.password)) {
-        const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET);
+    try {
+        const { email, password } = req.body;
+        const user = await User.findOne({ email });
+        if (!user || !(await bcrypt.compare(password, user.password))) {
+            return res.status(401).json({ message: "Invalid email or password" });
+        }
+        const token = jwt.sign({ id: user._id }, JWT_SECRET, { expiresIn: '24h' });
         res.json({ token });
-    } else res.status(401).json({ message: "Invalid credentials" });
+    } catch (error) {
+        console.error("Login error:", error);
+        res.status(500).json({ message: "Server error during login" });
+    }
 });
 
-// --- RENDER PORT FIX ---
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`🚀 1ECE2Boys Core Active on Port ${PORT}`));
+// PROFILE (Gets data for the frontend)
+app.get('/api/profile', authenticateToken, async (req, res) => {
+    try {
+        const user = await User.findById(req.user.id).select('-password');
+        if (!user) return res.status(404).json({ message: "User not found" });
+        res.json(user);
+    } catch (error) {
+        console.error("Profile fetch error:", error);
+        res.status(500).json({ message: "Error fetching profile" });
+    }
+});
+
+// NEW: Route to receive data from Python script
+app.post('/api/arduino-data', (req, res) => {
+    const { soil_moisture, ldr_value } = req.body;
+
+    // Data Validation
+    if (soil_moisture === undefined || ldr_value === undefined) {
+        console.warn("Missing data from Arduino:", req.body);
+        return res.status(400).json({ message: "Missing soil_moisture or ldr_value" });
+    }
+
+    if (typeof soil_moisture !== 'number' || typeof ldr_value !== 'number') {
+        console.warn("Invalid data types from Arduino:", req.body);
+        return res.status(400).json({ message: "soil_moisture and ldr_value must be numbers" });
+    }
+
+    console.log('Data from Arduino:', { soil_moisture, ldr_value });
+
+    // --- Example: Save data to MongoDB ---
+    // const sensorData = new SensorData({
+    //     soil_moisture: soil_moisture,
+    //     ldr_value: ldr_value,
+    //     timestamp: new Date()
+    // });
+    // sensorData.save()
+    //   .then(() => console.log("✅ Sensor data saved to DB"))
+    //   .catch(err => console.error("❌ Error saving sensor data:", err));
+
+    res.status(200).json({ message: 'Data received successfully' });
+});
+
+// --- 6. START SERVER ---
+const PORT = process.env.PORT || 10000;
+app.listen(PORT, () => {
+    console.log(`🚀 Backend running on port ${PORT}`);
+});
