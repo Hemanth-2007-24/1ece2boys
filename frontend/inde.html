@@ -3,113 +3,39 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>1ECE2Boys AI | Advanced Agri-Monitor</title>
+  <title>1ECE2Boys AI | Advanced Monitor</title>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --primary: #00ff88;
-      --secondary: #00d1ff;
-      --accent: #f2c14e;
-      --bg: #050505;
-      --glass: rgba(15, 15, 15, 0.9);
-      --border: rgba(0, 255, 136, 0.2);
-    }
-
+    :root { --primary: #00ff88; --secondary: #00d1ff; --accent: #f2c14e; --bg: #050505; --glass: rgba(15, 15, 15, 0.9); --border: rgba(0, 255, 136, 0.2); }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    
-    body {
-      background-color: var(--bg);
-      color: #e0e0e0;
-      font-family: 'Rajdhani', sans-serif;
-      overflow-x: hidden;
-      background-image: 
-        radial-gradient(circle at 50% 50%, rgba(0, 255, 136, 0.05) 0%, transparent 80%),
-        linear-gradient(rgba(20, 20, 20, 0.5) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(20, 20, 20, 0.5) 1px, transparent 1px);
-      background-size: 100% 100%, 30px 30px, 30px 30px;
-    }
-
-    /* --- NAVIGATION --- */
-    #navbar {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 15px 40px; background: var(--glass); border-bottom: 1px solid var(--border);
-      backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 1000;
-    }
-    .logo {
-      font-family: 'Orbitron'; font-weight: 900; font-size: 22px;
-      letter-spacing: 4px; color: var(--primary); text-shadow: 0 0 15px var(--primary);
-    }
+    body { background-color: var(--bg); color: #e0e0e0; font-family: 'Rajdhani', sans-serif; overflow-x: hidden; background-image: radial-gradient(circle at 50% 50%, rgba(0, 255, 136, 0.05) 0%, transparent 80%), linear-gradient(rgba(20, 20, 20, 0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(20, 20, 20, 0.5) 1px, transparent 1px); background-size: 100% 100%, 30px 30px, 30px 30px; }
+    #navbar { display: flex; align-items: center; justify-content: space-between; padding: 15px 40px; background: var(--glass); border-bottom: 1px solid var(--border); backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 1000; }
+    .logo { font-family: 'Orbitron'; font-weight: 900; font-size: 22px; letter-spacing: 4px; color: var(--primary); text-shadow: 0 0 15px var(--primary); }
     .status-indicator { display: flex; align-items: center; gap: 8px; font-size: 11px; letter-spacing: 2px; }
     .dot { width: 8px; height: 8px; background: var(--primary); border-radius: 50%; box-shadow: 0 0 10px var(--primary); }
-
-    /* --- DASHBOARD --- */
-    .dashboard {
-      display: grid; grid-template-columns: 1.2fr 1fr; gap: 25px;
-      padding: 25px; max-width: 1400px; margin: 0 auto;
-    }
-
-    .card {
-      background: var(--glass); border: 1px solid var(--border);
-      border-radius: 4px; padding: 20px; position: relative;
-      transition: 0.3s;
-    }
-    .card:hover { border-color: var(--primary); box-shadow: 0 0 20px rgba(0, 255, 136, 0.1); }
-    .card-header { 
-        font-family: 'Orbitron'; font-size: 12px; color: var(--secondary); 
-        margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 8px;
-        display: flex; justify-content: space-between;
-    }
-
-    /* STATS */
+    .dashboard { display: grid; grid-template-columns: 1.2fr 1fr; gap: 25px; padding: 25px; max-width: 1400px; margin: 0 auto; }
+    .card { background: var(--glass); border: 1px solid var(--border); border-radius: 4px; padding: 20px; transition: 0.3s; }
+    .card-header { font-family: 'Orbitron'; font-size: 12px; color: var(--secondary); margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 8px; display: flex; justify-content: space-between; }
     .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
     .stat-label { font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: 2px; }
     .stat-value { font-family: 'Orbitron'; font-size: 32px; color: var(--primary); margin-top: 5px; }
-
-    /* OPEN METEO SECTION */
     .meteo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 20px; }
     .meteo-item { background: rgba(0, 209, 255, 0.05); border: 1px solid rgba(0, 209, 255, 0.1); padding: 12px; border-radius: 4px; }
     .meteo-label { font-size: 9px; color: var(--secondary); text-transform: uppercase; }
     .meteo-val { font-size: 16px; font-weight: 700; margin-top: 4px; }
-
-    /* AI CHAT */
     .chat-container { display: flex; flex-direction: column; height: 450px; }
-    .chat-messages {
-      flex: 1; overflow-y: auto; padding: 15px; background: rgba(0,0,0,0.4);
-      display: flex; flex-direction: column; gap: 12px; margin-bottom: 15px;
-      border: 1px solid rgba(255,255,255,0.05);
-    }
+    .chat-messages { flex: 1; overflow-y: auto; padding: 15px; background: rgba(0,0,0,0.4); display: flex; flex-direction: column; gap: 12px; margin-bottom: 15px; border: 1px solid rgba(255,255,255,0.05); }
     .msg { max-width: 85%; padding: 10px 15px; border-radius: 4px; font-size: 14px; line-height: 1.5; }
     .msg.user { align-self: flex-end; background: var(--secondary); color: #000; font-weight: 600; }
     .msg.ai { align-self: flex-start; background: rgba(255,255,255,0.05); border-left: 3px solid var(--primary); }
-
     .input-area { display: flex; gap: 10px; }
-    input { 
-      flex: 1; background: transparent; border: 1px solid var(--border); 
-      padding: 12px; color: white; border-radius: 4px; outline: none;
-    }
-    input:focus { border-color: var(--secondary); }
-    .btn-send { 
-        background: var(--primary); color: #000; border: none; 
-        padding: 0 20px; font-family: 'Orbitron'; font-weight: bold; cursor: pointer; 
-    }
-
-    /* VOICE CONTROL */
-    .voice-control { text-align: center; margin-top: 20px; }
-    .mic-btn {
-      width: 70px; height: 70px; border-radius: 50%; border: 2px solid var(--secondary);
-      background: transparent; color: var(--secondary); font-size: 25px;
-      cursor: pointer; transition: 0.4s;
-    }
-    .mic-btn.active {
-      background: var(--primary); color: #000; border-color: var(--primary);
-      box-shadow: 0 0 30px var(--primary); animation: pulse 1s infinite;
-    }
-
+    input { flex: 1; background: transparent; border: 1px solid var(--border); padding: 12px; color: white; border-radius: 4px; outline: none; }
+    .btn-send { background: var(--primary); color: #000; border: none; padding: 0 20px; font-family: 'Orbitron'; font-weight: bold; cursor: pointer; }
+    .mic-btn { width: 70px; height: 70px; border-radius: 50%; border: 2px solid var(--secondary); background: transparent; color: var(--secondary); font-size: 25px; cursor: pointer; margin: 10px auto; display: block; }
+    .mic-btn.active { background: var(--primary); color: #000; border-color: var(--primary); box-shadow: 0 0 30px var(--primary); animation: pulse 1s infinite; }
     @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
     .blink { animation: blink 1.5s infinite; }
     @keyframes blink { 50% { opacity: 0; } }
-
-    @media (max-width: 900px) { .dashboard { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -118,18 +44,16 @@
     <div class="logo">1ECE2BOYS AI</div>
     <div class="status-indicator">
         <div class="dot blink" id="status-dot"></div>
-        <span id="status-text">LINKING CORE...</span>
+        <span id="status-text">CORE STANDBY</span>
     </div>
   </header>
 
   <main class="dashboard">
-    
-    <!-- LEFT COLUMN: SENSORS & METEO -->
     <section>
       <div class="card">
         <div class="card-header">
             <span>LOCAL ARDUINO SENSORS</span>
-            <span id="last-updated" style="font-size: 9px; color: #555;">SYNCING...</span>
+            <span id="last-updated" style="font-size: 9px; color: #555;">...</span>
         </div>
         <div class="stat-grid">
           <div class="stat-box">
@@ -152,97 +76,67 @@
       </div>
 
       <div class="card" style="margin-top: 25px;">
-        <div class="card-header">AGRICULTURAL SATELLITE DATA (VIJAYAWADA)</div>
+        <div class="card-header">SATELLITE DATA (VIJAYAWADA)</div>
         <div class="meteo-grid">
-            <div class="meteo-item">
-                <div class="meteo-label">Sat. Moisture</div>
-                <div class="meteo-val" id="w-soil">--</div>
-            </div>
-            <div class="meteo-item">
-                <div class="meteo-label">Soil Temp</div>
-                <div class="meteo-val" id="w-soil-temp">--</div>
-            </div>
-            <div class="meteo-item">
-                <div class="meteo-label">Wind Speed</div>
-                <div class="meteo-val" id="w-wind">--</div>
-            </div>
-            <div class="meteo-item">
-                <div class="meteo-label">Wind Direction</div>
-                <div class="meteo-val" id="w-dir">--</div>
-            </div>
-            <div class="meteo-item">
-                <div class="meteo-label">Ambient Temp</div>
-                <div class="meteo-val" id="w-temp">--</div>
-            </div>
-            <div class="meteo-item">
-                <div class="meteo-label">Air Humidity</div>
-                <div class="meteo-val" id="w-hum">--</div>
-            </div>
+            <div class="meteo-item"><div class="meteo-label">Sat. Moisture</div><div class="meteo-val" id="w-soil">--</div></div>
+            <div class="meteo-item"><div class="meteo-label">Soil Temp</div><div class="meteo-val" id="w-soil-temp">--</div></div>
+            <div class="meteo-item"><div class="meteo-label">Wind Speed</div><div class="meteo-val" id="w-wind">--</div></div>
+            <div class="meteo-item"><div class="meteo-label">Wind Direction</div><div class="meteo-val" id="w-dir">--</div></div>
+            <div class="meteo-item"><div class="meteo-label">Ambient Temp</div><div class="meteo-val" id="w-temp">--</div></div>
+            <div class="meteo-item"><div class="meteo-label">Air Humidity</div><div class="meteo-val" id="w-hum">--</div></div>
         </div>
       </div>
     </section>
 
-    <!-- RIGHT COLUMN: AI COMMAND CENTER -->
     <section>
       <div class="card chat-container">
-        <div class="card-header">1ECE2BOYS AI ANALYSIS CORE</div>
-        <div class="chat-messages" id="chat-box">
-            <div class="msg ai">System initialized. Analyzing local sensors and Open-Meteo agricultural data for Vijayawada. How can I assist you today?</div>
-        </div>
+        <div class="card-header">AI ANALYSIS CORE</div>
+        <div class="chat-messages" id="chat-box"></div>
         <div class="input-area">
-            <input type="text" id="chat-input" placeholder="Type agricultural query...">
+            <input type="text" id="chat-input" placeholder="Type query...">
             <button class="btn-send" onclick="sendChat()">SEND</button>
         </div>
-        
-        <div class="voice-control">
-            <div class="stat-label" id="voice-label" style="margin-bottom: 10px;">Voice Uplink Standby</div>
-            <button class="mic-btn" id="mic-btn" onclick="toggleVoice()">🎤</button>
-        </div>
+        <button class="mic-btn" id="mic-btn" onclick="toggleVoice()">🎤</button>
+        <div style="text-align: center; font-size: 10px; color: #555; margin-top: 5px;" id="voice-label">VOICE STANDBY</div>
       </div>
     </section>
-
   </main>
 
   <script>
-    const BACKEND_URL = "https://oneece2boys.onrender.com"; 
+    const BACKEND_URL = "https://ece2boys-1.onrender.com"; 
     let mediaRecorder, audioChunks = [], isRecording = false;
 
-    // --- DATA UPDATES ---
     async function updateDashboard() {
         try {
-            // Arduino Data
             const sRes = await fetch(`${BACKEND_URL}/api/arduino/data`);
-            if(!sRes.ok) throw new Error();
             const s = await sRes.json();
-            
             document.getElementById('val-soil').innerText = s.soilMoisture + "%";
             document.getElementById('val-temp').innerText = s.temperature + "°C";
             document.getElementById('val-hum').innerText = s.humidity + "%";
             document.getElementById('val-pump').innerText = s.pumpStatus;
             document.getElementById('val-pump').style.color = s.pumpStatus === "ON" ? "#00ff88" : "#f2c14e";
 
-            // Open-Meteo Data
             const wRes = await fetch("https://api.open-meteo.com/v1/forecast?latitude=16.5062&longitude=80.6480&current=temperature_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m&hourly=soil_temperature_0_to_7cm,soil_moisture_0_to_1cm&timezone=Asia%2FKolkata&forecast_days=1");
             const w = await wRes.json();
             const h = new Date().getHours();
 
-            document.getElementById('w-temp').innerText = w.current.temperature_2m + "°C";
-            document.getElementById('w-hum').innerText = w.current.relative_humidity_2m + "%";
-            document.getElementById('w-wind').innerText = w.current.wind_speed_10m + " km/h";
-            document.getElementById('w-dir').innerText = w.current.wind_direction_10m + "°";
-            document.getElementById('w-soil').innerText = w.hourly.soil_moisture_0_to_1cm[h] + " m³/m³";
-            document.getElementById('w-soil-temp').innerText = w.hourly.soil_temperature_0_to_7cm[h] + "°C";
+            document.getElementById('w-temp').innerText = (w.current.temperature_2m ?? "--") + "°C";
+            document.getElementById('w-hum').innerText = (w.current.relative_humidity_2m ?? "--") + "%";
+            document.getElementById('w-wind').innerText = (w.current.wind_speed_10m ?? "--") + " km/h";
+            document.getElementById('w-dir').innerText = (w.current.wind_direction_10m ?? "--") + "°";
+            
+            // Safe Fix for NULL Hourly Data
+            const sMoist = w.hourly.soil_moisture_0_to_1cm[h];
+            const sTemp = w.hourly.soil_temperature_0_to_7cm[h];
+            document.getElementById('w-soil').innerText = (sMoist !== null ? sMoist : "N/A") + " m³/m³";
+            document.getElementById('w-soil-temp').innerText = (sTemp !== null ? sTemp : "N/A") + "°C";
 
             document.getElementById('status-text').innerText = "SYSTEM ACTIVE";
             document.getElementById('status-dot').classList.remove('blink');
             document.getElementById('last-updated').innerText = "SYNCED: " + new Date().toLocaleTimeString();
-        } catch(e) {
-            document.getElementById('status-text').innerText = "BACKEND LINK FAILED";
-            document.getElementById('status-dot').classList.add('blink');
-        }
+        } catch(e) { document.getElementById('status-text').innerText = "LINK FAILED"; }
     }
 
-    // --- CHAT LOGIC ---
     function addMessage(role, text) {
         const box = document.getElementById('chat-box');
         const div = document.createElement('div');
@@ -254,78 +148,46 @@
 
     async function sendChat() {
         const input = document.getElementById('chat-input');
-        const text = input.value.trim();
-        if(!text) return;
-
-        input.value = "";
-        addMessage('user', text);
-
+        if(!input.value.trim()) return;
+        const msg = input.value; input.value = "";
+        addMessage('user', msg);
         try {
-            const res = await fetch(`${BACKEND_URL}/api/chat`, {
-                method: "POST",
-                headers: {"Content-Type": "application/json"},
-                body: JSON.stringify({ message: text })
-            });
-            const data = await res.json();
-            addMessage('ai', data.answer);
-            speak(data.answer);
-        } catch(e) {
-            addMessage('ai', "Error: Could not reach the AI core. Try again.");
-        }
+            const res = await fetch(`${BACKEND_URL}/api/chat`, { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ message: msg }) });
+            const d = await res.json();
+            addMessage('ai', d.answer);
+            speak(d.answer);
+        } catch(e) { addMessage('ai', "Core Connection Lost."); }
     }
 
-    // --- VOICE & SPEECH ---
-    function speak(text) {
-        window.speechSynthesis.cancel();
-        const msg = new SpeechSynthesisUtterance(text);
-        msg.rate = 1; msg.pitch = 1; 
-        window.speechSynthesis.speak(msg);
-    }
+    function speak(t) { window.speechSynthesis.cancel(); const m = new SpeechSynthesisUtterance(t); window.speechSynthesis.speak(m); }
 
     async function toggleVoice() {
         const btn = document.getElementById('mic-btn');
-        const label = document.getElementById('voice-label');
-
+        const lab = document.getElementById('voice-label');
         if (!isRecording) {
-            try {
-                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                mediaRecorder = new MediaRecorder(stream);
-                audioChunks = [];
-                mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
-                mediaRecorder.onstop = async () => {
-                    label.innerText = "UPLOADING TO AI...";
-                    const blob = new Blob(audioChunks);
-                    const base64 = await blobToBase64(blob);
-                    
-                    try {
-                        const res = await fetch(`${BACKEND_URL}/api/voice-chat`, {
-                            method: "POST",
-                            headers: {"Content-Type": "application/json"},
-                            body: JSON.stringify({ audioData: base64 })
-                        });
-                        const d = await res.json();
-                        addMessage('user', "[Voice]: " + d.transcription);
-                        addMessage('ai', d.answer);
-                        speak(d.answer);
-                        label.innerText = "Voice Uplink Standby";
-                    } catch (err) { label.innerText = "Processing Failed"; }
-                };
-                mediaRecorder.start();
-                isRecording = true;
-                btn.classList.add('active');
-                label.innerText = "LISTENING...";
-            } catch(e) { alert("Microphone access denied."); }
-        } else {
-            mediaRecorder.stop();
-            isRecording = false;
-            btn.classList.remove('active');
-        }
+            const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+            mediaRecorder = new MediaRecorder(s);
+            audioChunks = [];
+            mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+            mediaRecorder.onstop = async () => {
+                lab.innerText = "UPLOADING...";
+                const blob = new Blob(audioChunks);
+                const b64 = await blobToBase64(blob);
+                try {
+                    const res = await fetch(`${BACKEND_URL}/api/voice-chat`, { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ audioData: b64 }) });
+                    const d = await res.json();
+                    addMessage('user', "[Voice]: " + d.transcription);
+                    addMessage('ai', d.answer); speak(d.answer);
+                    lab.innerText = "VOICE STANDBY";
+                } catch(e) { lab.innerText = "UPLOAD FAIL"; }
+            };
+            mediaRecorder.start(); isRecording = true; btn.classList.add('active'); lab.innerText = "LISTENING...";
+        } else { mediaRecorder.stop(); isRecording = false; btn.classList.remove('active'); }
     }
 
-    // WAV Encoder Helper
-    async function blobToBase64(blob) {
+    async function blobToBase64(b) {
         const ctx = new AudioContext();
-        const buf = await ctx.decodeAudioData(await blob.arrayBuffer());
+        const buf = await ctx.decodeAudioData(await b.arrayBuffer());
         const wav = encodeWAV(buf);
         return btoa(String.fromCharCode(...new Uint8Array(wav)));
     }
