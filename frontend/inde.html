@@ -352,12 +352,12 @@ function buildVoiceWidget(container, compact) {
 
 const voiceState = {};
 let mediaRecorder;
-let audioChunks =[];
-const OPENROUTER_API_KEY = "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";
+let audioChunks = [];
+
+// Your Node/Render deployment server URL 
+const BACKEND_URL = "https://oneece2boys.onrender.com";
 
 // --- AUDIO FORMAT HELPER ---
-// Takes the browser's raw microphone recording (WebM) and safely converts it into 
-// a flawless, standardized WAV file inside Javascript so the AI model doesn't crash.
 async function blobToBase64Wav(blob) {
   const arrayBuffer = await blob.arrayBuffer();
   const audioContext = new (window.AudioContext || window.webkitAudioContext)();
@@ -436,40 +436,19 @@ async function toggleVoice(id) {
       };
 
       mediaRecorder.onstop = async () => {
-        subtitleElement.textContent = "Transcribing Data...";
+        subtitleElement.textContent = "Processing through Secure AI Backend...";
         
         try {
           const audioBlob = new Blob(audioChunks);
           const base64Audio = await blobToBase64Wav(audioBlob);
           
-          // CORRECTED ENDPOINT: OpenRouter uses standard chat/completions for everything
-          const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+          // Redirecting to YOUR Express backend instead of direct OpenRouter
+          const response = await fetch(`${BACKEND_URL}/api/voice-chat`, {
             method: "POST",
             headers: {
-              "Authorization": `Bearer ${OPENROUTER_API_KEY}`,
               "Content-Type": "application/json"
             },
-            body: JSON.stringify({
-              "model": "openai/gpt-4o-audio-preview", // OpenRouter's primary audio model
-              "messages":[
-                {
-                  "role": "user",
-                  "content":[
-                    {
-                      "type": "text",
-                      "text": "Transcribe this audio precisely. Output only the exact text spoken."
-                    },
-                    {
-                      "type": "input_audio",
-                      "input_audio": {
-                        "data": base64Audio,
-                        "format": "wav" // Perfectly matches the encoded audio we just created
-                      }
-                    }
-                  ]
-                }
-              ]
-            })
+            body: JSON.stringify({ audioData: base64Audio })
           });
 
           if (!response.ok) {
@@ -478,10 +457,10 @@ async function toggleVoice(id) {
           }
 
           const data = await response.json();
-          if (data.choices && data.choices[0] && data.choices[0].message) {
-            subtitleElement.textContent = `"${data.choices[0].message.content.trim()}"`;
+          if (data.success) {
+            subtitleElement.textContent = `"${data.text}"`;
           } else {
-            subtitleElement.textContent = "Could not transcribe audio.";
+            subtitleElement.textContent = "Could not transcribe audio via backend.";
           }
         } catch (error) {
           console.error("Transcription Error:", error);
@@ -489,7 +468,6 @@ async function toggleVoice(id) {
         }
       };
       
-      // Begin recording without automatic slicing
       mediaRecorder.start(); 
 
       btn.classList.add('active');
@@ -655,7 +633,6 @@ async function fetchWeather() {
     const cond = decodeWeather(c.weather_code);
     const now = new Date();
     
-    // Added seconds to the timestamp so the 5 second interval is obvious
     const timeStr = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
     const dateStr = now.toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase();
     
@@ -681,7 +658,6 @@ async function fetchWeather() {
       </div>
     `;
 
-    // Fetch once, update both targets (Home and Dashboard view)
     const wTrue = document.getElementById('weather-true');
     const wFalse = document.getElementById('weather-false');
     if (wTrue) wTrue.innerHTML = weatherHTML;
@@ -715,10 +691,8 @@ buildVoiceWidget(document.getElementById('voice-full'), false);
 buildSensorWidget(document.getElementById('sensors-compact'), true);
 buildSensorWidget(document.getElementById('sensors-full'), false);
 
-// Initial API fetch
 fetchWeather();
 
-// Set intervals for UI updating and API fetching
 setInterval(tickSensors, 3000);
 setInterval(fetchWeather, 5000);
 
