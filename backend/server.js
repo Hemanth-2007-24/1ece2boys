@@ -90,7 +90,7 @@ async function analyzeAgriData(userQuery) {
                 "X-Title": "1ECE2Boys AI" // Optional: helps identify your app on OpenRouter
             },
             body: JSON.stringify({
-                "model": "openai/gpt-4o-mini", // A powerful and cost-effective model
+                "model": "openrouter/free", // A powerful and cost-effective model
                 "messages": [
                     { "role": "system", "content": systemPrompt },
                     { "role": "user", "content": userQuery }
