@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+  <title>profile</title>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;700&amp;family=Manrope:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "tertiary-fixed": "#bdf291",
+                    "tertiary-fixed-dim": "#a2d578",
+                    "tertiary": "#a2d578",
+                    "on-secondary-fixed-variant": "#5d4201",
+                    "surface-tint": "#a1d494",
+                    "secondary": "#e9c176",
+                    "secondary-container": "#604403",
+                    "inverse-on-surface": "#2f312e",
+                    "surface-container-high": "#292b27",
+                    "on-error": "#690005",
+                    "on-secondary": "#412d00",
+                    "secondary-fixed": "#ffdea5",
+                    "surface-variant": "#333532",
+                    "on-secondary-fixed": "#261900",
+                    "on-tertiary": "#193800",
+                    "on-surface": "#e3e3de",
+                    "surface-dim": "#121411",
+                    "surface-container-highest": "#333532",
+                    "on-primary-fixed-variant": "#23501e",
+                    "on-primary-container": "#6e9f64",
+                    "primary-container": "#043405",
+                    "secondary-fixed-dim": "#e9c176",
+                    "surface-bright": "#383a36",
+                    "on-tertiary-fixed-variant": "#275000",
+                    "inverse-surface": "#e3e3de",
+                    "surface-container": "#1e201d",
+                    "surface": "#121411",
+                    "inverse-primary": "#3b6934",
+                    "primary": "#a1d494",
+                    "primary-fixed-dim": "#a1d494",
+                    "outline": "#8d928c",
+                    "on-error-container": "#ffdad6",
+                    "primary-fixed": "#bcf0ae",
+                    "on-primary-fixed": "#002201",
+                    "outline-variant": "#434843",
+                    "surface-container-lowest": "#0d0f0c",
+                    "background": "#121411",
+                    "error-container": "#93000a",
+                    "error": "#ffb4ab",
+                    "surface-container-low": "#1a1c19",
+                    "on-surface-variant": "#c3c8c1",
+                    "on-tertiary-container": "#70a04a",
+                    "on-background": "#e3e3de",
+                    "on-primary": "#0a3909",
+                    "tertiary-container": "#163200",
+                    "on-secondary-container": "#dab36a",
+                    "on-tertiary-fixed": "#0c2000"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "fontFamily": {
+                    "headline": ["Noto Serif"],
+                    "body": ["Manrope"],
+                    "label": ["Manrope"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-card {
+            background: rgba(41, 43, 39, 0.7);
+            backdrop-filter: blur(16px);
+            border-top: 0.5px solid rgba(188, 240, 174, 0.3);
+            border-left: 0.5px solid rgba(188, 240, 174, 0.3);
+        }
+        .primary-gradient-btn {
+            background: linear-gradient(45deg, #a1d494, #043405);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body selection:bg-primary selection:text-on-primary">
+<!-- TopNavBar -->
+<header class="bg-[#121411] flex justify-between items-center px-8 w-full h-16 border-b border-white/5 sticky top-0 z-50">
+<div class="flex items-center gap-8">
+<span class="text-2xl font-['Noto_Serif'] font-bold text-[#e9c176]">AgroTech Smart Field Monitor</span>
+<nav class="hidden md:flex gap-6">
+<a class="text-white/60 font-medium font-['Manrope'] hover:text-[#a1d494] transition-colors duration-300" href="#">Field View</a>
+<a class="text-white/60 font-medium font-['Manrope'] hover:text-[#a1d494] transition-colors duration-300" href="#">Crop Cycle</a>
+<a class="text-white/60 font-medium font-['Manrope'] hover:text-[#a1d494] transition-colors duration-300" href="#">Yield Insights</a>
+<a class="text-white/60 font-medium font-['Manrope'] hover:text-[#a1d494] transition-colors duration-300" href="#">Fleet</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<button class="text-white/60 hover:text-[#a1d494] transition-colors duration-300 scale-95 active:duration-75">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="text-white/60 hover:text-[#a1d494] transition-colors duration-300 scale-95 active:duration-75">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<div class="w-8 h-8 rounded-full overflow-hidden border border-primary/20">
+<img alt="Chief Agronomist Profile" class="w-full h-full object-cover" data-alt="portrait of a professional senior agronomist with a warm smile wearing a linen shirt in soft natural studio lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBmBfGr1q67K0qRkP0NZeyA5V0U52XYE-56_APxQhkx670WNl4QLPb4I3_50qUtOQfEzVoAYICA-SqFQaBxLC-tnTptb7iBgJTK2rQsoA9HduqzUtz_PrMpRmc4YtO_5dptY9mWRn40qw4NCVfL6cAgi1BeUWIni9NK5ypxdFZ8s7Z2S5kBQCmmzmsV1k-F0mo1CQgQVUdS4lK3m6d3hABsJyL6FDpGLyTnZE1RtKHnBETytySsSBiPgARVf-52mh14K4GBta63exsA"/>
+</div>
+</div>
+</header>
+<div class="flex min-h-screen">
+<!-- SideNavBar -->
+<aside class="bg-[#121411]/80 backdrop-blur-xl h-screen w-64 fixed left-0 border-r border-white/5 flex flex-col py-6 px-4 z-40">
+<div class="mb-8 px-2">
+<h2 class="text-lg font-['Noto_Serif'] text-[#e9c176] mb-1">Precision Engine</h2>
+<p class="text-xs font-['Manrope'] text-primary/80 uppercase tracking-widest">AI Status: Optimal</p>
+</div>
+<nav class="flex-1 space-y-2">
+<a class="flex items-center gap-3 px-3 py-2 text-white/40 hover:text-white/80 transition-all hover:bg-white/5 rounded-lg font-['Manrope'] text-sm tracking-wide" href="#">
+<span class="material-symbols-outlined">psychology</span>
+                    AI Assistant
+                </a>
+<a class="flex items-center gap-3 px-3 py-2 text-white/40 hover:text-white/80 transition-all hover:bg-white/5 rounded-lg font-['Manrope'] text-sm tracking-wide" href="#">
+<span class="material-symbols-outlined">storm</span>
+                    Weather Hub
+                </a>
+<a class="flex items-center gap-3 px-3 py-2 text-white/40 hover:text-white/80 transition-all hover:bg-white/5 rounded-lg font-['Manrope'] text-sm tracking-wide" href="#">
+<span class="material-symbols-outlined">grass</span>
+                    Soil Health
+                </a>
+<a class="flex items-center gap-3 px-3 py-2 text-[#e9c176] font-bold border-r-2 border-[#e9c176] pr-4 bg-white/5 rounded-lg font-['Manrope'] text-sm tracking-wide" href="#">
+<span class="material-symbols-outlined">person</span>
+                    Profile Settings
+                </a>
+</nav>
+<div class="mt-auto space-y-4">
+<button class="w-full primary-gradient-btn text-on-primary font-bold py-3 px-4 rounded-xl text-sm transition-all hover:brightness-110 active:scale-95">
+                    Analyze Harvest Data
+                </button>
+<div class="pt-4 border-t border-white/5 space-y-1">
+<a class="flex items-center gap-3 px-3 py-2 text-white/40 hover:text-white/80 transition-all font-['Manrope'] text-xs tracking-wide" href="#">
+<span class="material-symbols-outlined text-sm">description</span>
+                        Documentation
+                    </a>
+<a class="flex items-center gap-3 px-3 py-2 text-white/40 hover:text-white/80 transition-all font-['Manrope'] text-xs tracking-wide" href="#">
+<span class="material-symbols-outlined text-sm">contact_support</span>
+                        Support
+                    </a>
+</div>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="flex-1 ml-64 p-8 lg:p-12">
+<!-- Hero Profile Section -->
+<section class="mb-12 flex flex-col md:flex-row gap-8 items-start justify-between">
+<div class="flex gap-8 items-center">
+<div class="relative">
+<div class="w-32 h-32 rounded-full overflow-hidden border-2 border-secondary p-1">
+<img alt="Chief Agronomist Profile" class="w-full h-full object-cover rounded-full" data-alt="sharp close-up portrait of a senior agronomist with a confident gaze against a dark textured background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDidkGBVM0DsxB1yx9suSYqH4eqK5K1ZA1auBKY65Y4H_-7bRBATDNH8XGDHzdTbe-3ysZYlAABYj94Nnq6kAh6l8C8J-nVWlwfSVbfaBLG1fCetJilDRCGjIKAexH1QYDFq1o50i6nD6PkBCgU-kqPTCbnik0PWK-tAhRRgxMzXyo3k0OgiXtPiG4KIKPUvHAZQ37fcZkQezA2b5pGzVAQvGyjnDX5VhUimDp4MGnQ2j6RdbPRHtIP7Mk7kj8aBXVMZSkiyyN5sL3-"/>
+</div>
+<div class="absolute -bottom-2 -right-2 bg-secondary p-1.5 rounded-full shadow-lg">
+<span class="material-symbols-outlined text-surface text-sm" style="font-variation-settings: 'FILL' 1;">verified</span>
+</div>
+</div>
+<div>
+<h1 class="text-4xl lg:text-5xl font-headline text-on-surface mb-2 tracking-tight">Dr. Julian Vance</h1>
+<p class="text-secondary font-['Manrope'] uppercase tracking-[0.2em] text-xs font-bold mb-4">Chief Agronomist &amp; Systems Architect</p>
+<div class="flex gap-4">
+<div class="flex items-center gap-2 text-white/60 text-sm">
+<span class="material-symbols-outlined text-primary text-base">location_on</span>
+                                Willamette Valley, Oregon
+                            </div>
+<div class="flex items-center gap-2 text-white/60 text-sm">
+<span class="material-symbols-outlined text-primary text-base">calendar_today</span>
+                                Since 2018
+                            </div>
+</div>
+</div>
+</div>
+<div class="flex gap-3">
+<button class="px-6 py-2 rounded-xl bg-surface-container-highest text-on-surface text-sm font-semibold hover:bg-surface-bright transition-colors">Edit Bio</button>
+<button class="px-6 py-2 rounded-xl primary-gradient-btn text-on-primary text-sm font-bold shadow-lg">Export Report</button>
+</div>
+</section>
+<!-- Stats Bento Grid -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
+<div class="md:col-span-1 glass-card p-6 rounded-xl">
+<p class="text-white/40 text-[10px] uppercase tracking-widest mb-1">Managed Area</p>
+<h3 class="text-3xl font-headline text-primary">12.4k <span class="text-sm font-body text-white/40">Acres</span></h3>
+<div class="mt-4 flex items-center gap-2 text-xs text-primary/80">
+<span class="material-symbols-outlined text-sm">trending_up</span>
+                        +2.4% from last season
+                    </div>
+</div>
+<div class="md:col-span-1 glass-card p-6 rounded-xl">
+<p class="text-white/40 text-[10px] uppercase tracking-widest mb-1">Active Arduino Hubs</p>
+<h3 class="text-3xl font-headline text-secondary">48</h3>
+<div class="mt-4 flex items-center gap-2 text-xs text-secondary/80">
+<span class="material-symbols-outlined text-sm">sensors</span>
+                        98% uptime efficiency
+                    </div>
+</div>
+<div class="md:col-span-2 glass-card p-6 rounded-xl relative overflow-hidden">
+<div class="relative z-10">
+<p class="text-white/40 text-[10px] uppercase tracking-widest mb-1">Current Yield Forecast</p>
+<h3 class="text-4xl font-headline text-white">+14.2% <span class="text-sm font-body text-white/40">Above Benchmark</span></h3>
+<p class="text-sm text-white/60 mt-2 max-w-xs">Optimal nitrogen levels and consistent precipitation have peaked projections.</p>
+</div>
+<div class="absolute top-0 right-0 h-full w-1/3 opacity-20 bg-gradient-to-l from-primary to-transparent"></div>
+</div>
+</div>
+<!-- Main Layout: 2 Columns -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+<!-- Hardware & Cycles -->
+<div class="lg:col-span-2 space-y-8">
+<!-- Linked Hardware -->
+<section>
+<div class="flex items-center justify-between mb-6">
+<h2 class="text-2xl font-headline text-white">Linked Hardware</h2>
+<button class="text-primary text-sm font-bold flex items-center gap-1 hover:underline">
+<span class="material-symbols-outlined text-base">add</span> Add Device
+                            </button>
+</div>
+<div class="space-y-4">
+<!-- Arduino Setup Item -->
+<div class="bg-surface-container rounded-xl p-5 flex items-center justify-between group hover:bg-surface-container-high transition-all">
+<div class="flex items-center gap-5">
+<div class="w-12 h-12 rounded-lg bg-surface-container-highest flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-3xl">settings_input_component</span>
+</div>
+<div>
+<h4 class="text-on-surface font-semibold">Nexus-01 Soil Probe Array</h4>
+<p class="text-white/40 text-xs">Arduino Mega 2560 • LoRa Gateway</p>
+</div>
+</div>
+<div class="flex items-center gap-8">
+<div class="text-right">
+<p class="text-primary text-xs font-bold uppercase">Online</p>
+<p class="text-white/40 text-[10px]">Last ping: 2m ago</p>
+</div>
+<span class="material-symbols-outlined text-white/20 group-hover:text-secondary transition-colors cursor-pointer">chevron_right</span>
+</div>
+</div>
+<!-- Arduino Setup Item 2 -->
+<div class="bg-surface-container rounded-xl p-5 flex items-center justify-between group hover:bg-surface-container-high transition-all">
+<div class="flex items-center gap-5">
+<div class="w-12 h-12 rounded-lg bg-surface-container-highest flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-3xl">water_drop</span>
+</div>
+<div>
+<h4 class="text-on-surface font-semibold">Hydro-Logic Flow Valve</h4>
+<p class="text-white/40 text-xs">Arduino MKR WiFi 1010 • Precision Irrigation</p>
+</div>
+</div>
+<div class="flex items-center gap-8">
+<div class="text-right">
+<p class="text-white/40 text-xs font-bold uppercase">Standby</p>
+<p class="text-white/40 text-[10px]">Cycle complete</p>
+</div>
+<span class="material-symbols-outlined text-white/20 group-hover:text-secondary transition-colors cursor-pointer">chevron_right</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Crop Cycle History -->
+<section>
+<h2 class="text-2xl font-headline text-white mb-6">Crop Cycle History</h2>
+<div class="bg-surface-container rounded-xl overflow-hidden">
+<table class="w-full text-left text-sm">
+<thead class="bg-surface-container-high text-white/40 text-[10px] uppercase tracking-widest">
+<tr>
+<th class="px-6 py-4 font-medium">Crop Variety</th>
+<th class="px-6 py-4 font-medium">Duration</th>
+<th class="px-6 py-4 font-medium">Net Yield</th>
+<th class="px-6 py-4 font-medium">AI Rating</th>
+<th class="px-6 py-4 font-medium"></th>
+</tr>
+</thead>
+<tbody class="divide-y divide-white/5">
+<tr class="hover:bg-white/5 transition-colors">
+<td class="px-6 py-5">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-primary/10 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-lg">psychology</span>
+</div>
+<span class="font-medium">Organic Winter Wheat</span>
+</div>
+</td>
+<td class="px-6 py-5 text-white/60">Oct 2023 - Jun 2024</td>
+<td class="px-6 py-5 font-headline text-primary">82.4 bu/ac</td>
+<td class="px-6 py-5">
+<div class="flex items-center gap-1 text-secondary">
+<span class="material-symbols-outlined text-xs" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-xs" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-xs" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-xs" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-xs">star</span>
+</div>
+</td>
+<td class="px-6 py-5 text-right">
+<span class="material-symbols-outlined text-white/20 cursor-pointer hover:text-white transition-colors">more_vert</span>
+</td>
+</tr>
+<tr class="hover:bg-white/5 transition-colors">
+<td class="px-6 py-5">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-primary/10 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-lg">eco</span>
+</div>
+<span class="font-medium">Yellow Dent Corn</span>
+</div>
+</td>
+<td class="px-6 py-5 text-white/60">May 2023 - Sep 2023</td>
+<td class="px-6 py-5 font-headline text-primary">204.1 bu/ac</td>
+<td class="px-6 py-5">
+<div class="flex items-center gap-1 text-secondary">
+<span class="material-symbols-outlined text-xs" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-xs" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-xs" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-xs" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-xs" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+</td>
+<td class="px-6 py-5 text-right">
+<span class="material-symbols-outlined text-white/20 cursor-pointer hover:text-white transition-colors">more_vert</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</div>
+<!-- Right Column: Details & Insights -->
+<div class="space-y-8">
+<!-- Personal Details -->
+<section class="glass-card p-8 rounded-xl">
+<h3 class="text-xl font-headline text-white mb-6">Expertise Profile</h3>
+<div class="space-y-6">
+<div>
+<p class="text-[10px] uppercase tracking-widest text-white/40 mb-1">Primary Focus</p>
+<p class="text-on-surface font-medium">Sustainable Micro-Nutrient Management</p>
+</div>
+<div>
+<p class="text-[10px] uppercase tracking-widest text-white/40 mb-1">Affiliations</p>
+<ul class="text-on-surface space-y-2">
+<li class="flex items-center gap-2 text-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                                        Precision Ag Institute
+                                    </li>
+<li class="flex items-center gap-2 text-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                                        OpenSource Farming Initiative
+                                    </li>
+</ul>
+</div>
+<div>
+<p class="text-[10px] uppercase tracking-widest text-white/40 mb-1">Certification</p>
+<p class="text-on-surface text-sm">Certified Crop Adviser (CCA) - #88294</p>
+</div>
+</div>
+</section>
+<!-- AI Field Insights Card -->
+<section class="bg-surface-container-highest p-8 rounded-xl relative overflow-hidden border border-white/5">
+<div class="absolute top-0 right-0 p-4">
+<span class="material-symbols-outlined text-primary/20 text-6xl">psychology</span>
+</div>
+<h3 class="text-lg font-headline text-secondary mb-4">Precision Suggestion</h3>
+<p class="text-white/70 text-sm leading-relaxed mb-6">
+                            "Based on your Nexus-01 array data, Sector 4C is showing early signs of leaching. Consider a targeted variable-rate application before Friday's rain."
+                        </p>
+<button class="w-full py-3 border border-secondary/30 text-secondary text-xs font-bold rounded-lg hover:bg-secondary/10 transition-colors uppercase tracking-widest">
+                            Review Logic
+                        </button>
+</section>
+<!-- Map Preview -->
+<section class="rounded-xl overflow-hidden h-48 relative border border-white/5">
+<div class="absolute inset-0 grayscale opacity-50 bg-[url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&amp;fit=crop&amp;q=80')] bg-cover"></div>
+<div class="absolute inset-0 flex items-center justify-center bg-black/40">
+    <button class="px-6 py-2 rounded-xl bg-surface-container/80 backdrop-blur-sm text-on-surface text-sm font-semibold hover:bg-surface-bright transition-colors">
+        View Full Map
+    </button>
+</div>
+</section>
+</div>
+</div>
+</main>
+</div>
+
+
+</body></html>
