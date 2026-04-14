@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Soil Health Analytics | AgroTech Smart Field Monitor</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;700&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-card {
+            background: rgba(41, 43, 39, 0.7);
+            backdrop-filter: blur(16px);
+            border-top: 0.5px solid rgba(161, 212, 148, 0.3);
+            border-left: 0.5px solid rgba(161, 212, 148, 0.3);
+        }
+        body {
+            font-family: 'Manrope', sans-serif;
+            background-color: #121411;
+        }
+        h1, h2, h3, .serif-heading {
+            font-family: 'Noto Serif', serif;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary-fixed-variant": "#275000",
+                        "outline": "#8d928c",
+                        "inverse-on-surface": "#2f312e",
+                        "on-primary": "#0a3909",
+                        "secondary-fixed-dim": "#e9c176",
+                        "on-secondary-fixed": "#261900",
+                        "secondary-container": "#604403",
+                        "inverse-primary": "#3b6934",
+                        "surface-tint": "#a1d494",
+                        "primary-fixed-dim": "#a1d494",
+                        "error": "#ffb4ab",
+                        "on-error-container": "#ffdad6",
+                        "surface-container-lowest": "#0d0f0c",
+                        "on-surface": "#e3e3de",
+                        "surface-dim": "#121411",
+                        "primary": "#a1d494",
+                        "tertiary": "#a2d578",
+                        "primary-fixed": "#bcf0ae",
+                        "background": "#121411",
+                        "tertiary-container": "#163200",
+                        "surface-container-highest": "#333532",
+                        "surface-bright": "#383a36",
+                        "tertiary-fixed": "#bdf291",
+                        "on-tertiary": "#193800",
+                        "on-tertiary-fixed": "#0c2000",
+                        "on-surface-variant": "#c3c8c1",
+                        "secondary": "#e9c176",
+                        "outline-variant": "#434843",
+                        "surface-variant": "#333532",
+                        "surface-container": "#1e201d",
+                        "surface-container-high": "#292b27",
+                        "tertiary-fixed-dim": "#a2d578",
+                        "secondary-fixed": "#ffdea5",
+                        "primary-container": "#043405",
+                        "inverse-surface": "#e3e3de",
+                        "on-secondary-fixed-variant": "#5d4201",
+                        "surface-container-low": "#1a1c19",
+                        "surface": "#121411",
+                        "on-primary-fixed-variant": "#23501e",
+                        "on-error": "#690005",
+                        "on-secondary-container": "#dab36a",
+                        "on-primary-fixed": "#002201",
+                        "on-tertiary-container": "#70a04a",
+                        "on-secondary": "#412d00",
+                        "on-primary-container": "#6e9f64",
+                        "on-background": "#e3e3de",
+                        "error-container": "#93000a"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "fontFamily": {
+                        "headline": ["Noto Serif"],
+                        "body": ["Manrope"],
+                        "label": ["Manrope"]
+                    }
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background text-on-surface overflow-hidden">
+<div class="flex h-screen overflow-hidden">
+<aside class="hidden md:flex h-screen w-64 left-0 sticky bg-[#121411] flex flex-col h-full py-6 px-4">
+<div class="mb-10 px-4">
+<h2 class="font-['Noto_Serif'] text-lg text-[#e9c176]">Agronomist AI</h2>
+<p class="font-['Manrope'] text-[10px] uppercase tracking-widest text-gray-500">Precision Harvesting</p>
+</div>
+<nav class="flex-grow space-y-2">
+<div class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ease-in-out text-gray-500 font-medium hover:bg-[#1e201d] hover:text-[#a1d494] cursor-pointer">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-['Manrope'] text-sm uppercase tracking-wider">Overview</span>
+</div>
+<div class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ease-in-out text-[#a1d494] font-bold border-r-4 border-[#a1d494] bg-gradient-to-r from-[#a1d494]/10 to-transparent cursor-pointer">
+<span class="material-symbols-outlined" data-icon="science">science</span>
+<span class="font-['Manrope'] text-sm uppercase tracking-wider">Soil Health</span>
+</div>
+<div class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ease-in-out text-gray-500 font-medium hover:bg-[#1e201d] hover:text-[#a1d494] cursor-pointer">
+<span class="material-symbols-outlined" data-icon="eco">eco</span>
+<span class="font-['Manrope'] text-sm uppercase tracking-wider">Crop Monitor</span>
+</div>
+<div class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ease-in-out text-gray-500 font-medium hover:bg-[#1e201d] hover:text-[#a1d494] cursor-pointer">
+<span class="material-symbols-outlined" data-icon="cloud">cloud</span>
+<span class="font-['Manrope'] text-sm uppercase tracking-wider">Weather</span>
+</div>
+</nav>
+<div class="mt-auto space-y-4 px-4 pt-6">
+<button class="w-full py-3 bg-gradient-to-br from-primary to-primary-container text-on-primary rounded-xl font-bold text-xs uppercase tracking-widest active:scale-95 transition-all">
+                    Generate Report
+                </button>
+<div class="pt-6 space-y-2 border-t border-outline-variant/10">
+<div class="flex items-center gap-3 py-2 text-gray-500 hover:text-[#a1d494] cursor-pointer">
+<span class="material-symbols-outlined text-xl" data-icon="help">help</span>
+<span class="text-xs uppercase tracking-wider">Support</span>
+</div>
+<div class="flex items-center gap-3 py-2 text-gray-500 hover:text-[#a1d494] cursor-pointer">
+<span class="material-symbols-outlined text-xl" data-icon="person">person</span>
+<span class="text-xs uppercase tracking-wider">Account</span>
+</div>
+</div>
+</div>
+</aside>
+<main class="flex-grow flex flex-col overflow-y-auto">
+<header class="w-full top-0 sticky bg-[#121411] z-10">
+<div class="flex justify-between items-center px-8 py-4 w-full bg-[#1e201d]">
+<div class="flex items-center gap-8">
+<h1 class="font-['Noto_Serif'] font-bold text-xl text-[#a1d494] tracking-tight">AgroTech Smart Field Monitor</h1>
+<nav class="hidden lg:flex gap-6">
+<a class="text-gray-400 font-['Manrope'] hover:text-[#e9c176] transition-colors duration-300 cursor-pointer active:scale-95 text-sm uppercase tracking-widest" href="#">Field View</a>
+<a class="text-[#a1d494] border-b-2 border-[#a1d494] pb-1 font-['Manrope'] hover:text-[#e9c176] transition-colors duration-300 cursor-pointer active:scale-95 text-sm uppercase tracking-widest" href="#">Archives</a>
+</nav>
+</div>
+<div class="flex items-center gap-6">
+<div class="relative flex items-center bg-[#121411] px-4 py-2 rounded-full">
+<span class="material-symbols-outlined text-gray-400 text-sm" data-icon="search">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-sm text-on-surface ml-2 w-48" placeholder="Search fields..." type="text"/>
+</div>
+<div class="flex items-center gap-4 text-gray-400">
+<span class="material-symbols-outlined cursor-pointer hover:text-primary transition-colors" data-icon="notifications">notifications</span>
+<span class="material-symbols-outlined cursor-pointer hover:text-primary transition-colors" data-icon="settings">settings</span>
+<div class="w-8 h-8 rounded-full bg-surface-container overflow-hidden ring-1 ring-primary/20">
+<img alt="User profile photo" data-alt="close-up portrait of a professional agronomist man with warm friendly expression and tech glasses" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD0cjGWbVO3OobV1uU8vh2mPd8uWqm0Op4d5MDJGRNi_GC6JlGmIXfaSGZLrE1-UseBc_NO-jcNq3K08TK3Wtr0fNusWExh7t_Wr4Xj8Ikeknz0O1W7StMOShQLmj8iLqGEnQHWDvrFr8nExV8Cr7RJYyVdBjnrIrl64jDvJlq2Q5ys-B_0c706gLDn8yrr5jw3HwuTNJuwDNzF7Cn_tyvqmLsOFaBF_SLfq951qmLg-q5sjGXXrqLlcrR0CTT0aeDbTY1g5WGFFO0n"/>
+</div>
+</div>
+</div>
+</div>
+</header>
+<div class="p-8 space-y-8">
+<section class="flex flex-col md:flex-row gap-8 items-end">
+<div class="flex-grow">
+<span class="text-secondary text-xs uppercase font-bold tracking-[0.2em]">Live Diagnostics</span>
+<h2 class="text-4xl md:text-5xl font-['Noto_Serif'] mt-2 text-on-surface">Soil Health Analysis</h2>
+<p class="text-on-surface-variant mt-2 max-w-2xl font-light">Precision metrics from Sector 04-North. Data aggregated from 24 IoT subterranean probes.</p>
+</div>
+<div class="flex items-center gap-4 bg-surface-container-high p-4 rounded-xl">
+<div class="text-right">
+<div class="text-[10px] uppercase text-gray-500 tracking-widest">Last Updated</div>
+<div class="text-primary font-bold">14:02 PM Today</div>
+</div>
+<span class="material-symbols-outlined text-primary text-3xl" data-icon="sync">sync</span>
+</div>
+</section>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+<div class="lg:col-span-8 glass-card rounded-full p-8 space-y-8">
+<div class="flex justify-between items-center">
+<h3 class="text-xl font-['Noto_Serif'] text-on-surface">Moisture Saturation Index</h3>
+<div class="flex gap-4">
+<span class="flex items-center gap-1 text-[10px] uppercase tracking-widest font-bold text-primary"><div class="w-2 h-2 rounded-full bg-primary"></div> 10cm</span>
+<span class="flex items-center gap-1 text-[10px] uppercase tracking-widest font-bold text-secondary"><div class="w-2 h-2 rounded-full bg-secondary"></div> 30cm</span>
+<span class="flex items-center gap-1 text-[10px] uppercase tracking-widest font-bold text-tertiary"><div class="w-2 h-2 rounded-full bg-tertiary"></div> 50cm</span>
+</div>
+</div>
+<div class="h-64 flex items-end justify-between gap-2 px-2 relative">
+<div class="absolute inset-0 flex flex-col justify-between py-2 pointer-events-none opacity-10">
+<div class="border-b border-on-surface w-full"></div>
+<div class="border-b border-on-surface w-full"></div>
+<div class="border-b border-on-surface w-full"></div>
+<div class="border-b border-on-surface w-full"></div>
+</div>
+<div class="flex-grow flex items-end gap-1 group relative h-full">
+<div class="w-full bg-primary/20 rounded-t-sm h-[40%] transition-all hover:bg-primary/40"></div>
+<div class="w-full bg-secondary/20 rounded-t-sm h-[30%] transition-all hover:bg-secondary/40"></div>
+<div class="w-full bg-tertiary/20 rounded-t-sm h-[20%] transition-all hover:bg-tertiary/40"></div>
+<div class="absolute bottom-[-24px] left-1/2 -translate-x-1/2 text-[9px] text-gray-500 uppercase tracking-tighter">Mon</div>
+</div>
+<div class="flex-grow flex items-end gap-1 group relative h-full">
+<div class="w-full bg-primary/20 rounded-t-sm h-[55%] transition-all hover:bg-primary/40"></div>
+<div class="w-full bg-secondary/20 rounded-t-sm h-[45%] transition-all hover:bg-secondary/40"></div>
+<div class="w-full bg-tertiary/20 rounded-t-sm h-[35%] transition-all hover:bg-tertiary/40"></div>
+<div class="absolute bottom-[-24px] left-1/2 -translate-x-1/2 text-[9px] text-gray-500 uppercase tracking-tighter">Tue</div>
+</div>
+<div class="flex-grow flex items-end gap-1 group relative h-full">
+<div class="w-full bg-primary rounded-t-sm h-[75%] shadow-[0_0_15px_rgba(161,212,148,0.3)]"></div>
+<div class="w-full bg-secondary rounded-t-sm h-[60%]"></div>
+<div class="w-full bg-tertiary rounded-t-sm h-[45%]"></div>
+<div class="absolute bottom-[-24px] left-1/2 -translate-x-1/2 text-[9px] text-primary font-bold uppercase tracking-tighter">Wed</div>
+</div>
+<div class="flex-grow flex items-end gap-1 group relative h-full">
+<div class="w-full bg-primary/20 rounded-t-sm h-[65%] transition-all hover:bg-primary/40"></div>
+<div class="w-full bg-secondary/20 rounded-t-sm h-[55%] transition-all hover:bg-secondary/40"></div>
+<div class="w-full bg-tertiary/20 rounded-t-sm h-[50%] transition-all hover:bg-tertiary/40"></div>
+<div class="absolute bottom-[-24px] left-1/2 -translate-x-1/2 text-[9px] text-gray-500 uppercase tracking-tighter">Thu</div>
+</div>
+<div class="flex-grow flex items-end gap-1 group relative h-full">
+<div class="w-full bg-primary/20 rounded-t-sm h-[45%] transition-all hover:bg-primary/40"></div>
+<div class="w-full bg-secondary/20 rounded-t-sm h-[40%] transition-all hover:bg-secondary/40"></div>
+<div class="w-full bg-tertiary/20 rounded-t-sm h-[35%] transition-all hover:bg-tertiary/40"></div>
+<div class="absolute bottom-[-24px] left-1/2 -translate-x-1/2 text-[9px] text-gray-500 uppercase tracking-tighter">Fri</div>
+</div>
+<div class="flex-grow flex items-end gap-1 group relative h-full">
+<div class="w-full bg-primary/20 rounded-t-sm h-[50%] transition-all hover:bg-primary/40"></div>
+<div class="w-full bg-secondary/20 rounded-t-sm h-[42%] transition-all hover:bg-secondary/40"></div>
+<div class="w-full bg-tertiary/20 rounded-t-sm h-[38%] transition-all hover:bg-tertiary/40"></div>
+<div class="absolute bottom-[-24px] left-1/2 -translate-x-1/2 text-[9px] text-gray-500 uppercase tracking-tighter">Sat</div>
+</div>
+<div class="flex-grow flex items-end gap-1 group relative h-full">
+<div class="w-full bg-primary/20 rounded-t-sm h-[60%] transition-all hover:bg-primary/40"></div>
+<div class="w-full bg-secondary/20 rounded-t-sm h-[50%] transition-all hover:bg-secondary/40"></div>
+<div class="w-full bg-tertiary/20 rounded-t-sm h-[45%] transition-all hover:bg-tertiary/40"></div>
+<div class="absolute bottom-[-24px] left-1/2 -translate-x-1/2 text-[9px] text-gray-500 uppercase tracking-tighter">Sun</div>
+</div>
+</div>
+</div>
+<div class="lg:col-span-4 bg-surface-container rounded-full p-8 flex flex-col justify-between">
+<div class="flex items-center gap-2 mb-6">
+<span class="material-symbols-outlined text-secondary" data-icon="auto_awesome" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+<h3 class="text-xl font-['Noto_Serif'] text-on-surface">AI Assessment</h3>
+</div>
+<div class="space-y-6">
+<div class="relative p-6 bg-[#121411] rounded-xl border-l-2 border-secondary shadow-lg">
+<div class="absolute -top-3 left-4 bg-secondary text-on-secondary text-[10px] font-bold uppercase px-2 py-0.5 rounded-full tracking-widest">Digital Agronomist</div>
+<p class="text-sm leading-relaxed text-on-surface-variant italic">
+                                    "Microbial activity in Sector 4 has spiked by 12% following the organic mulching. Organic matter levels are stabilizing at a premium 4.2% threshold."
+                                </p>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex-1">
+<div class="text-[10px] uppercase text-gray-500 tracking-widest mb-1">Microbial Health</div>
+<div class="w-full bg-surface-container-highest h-1 rounded-full overflow-hidden">
+<div class="bg-primary h-full w-[88%]"></div>
+</div>
+</div>
+<div class="text-primary font-bold text-sm">88%</div>
+</div>
+</div>
+<div class="mt-8">
+<button class="w-full flex items-center justify-center gap-2 text-secondary font-bold text-xs uppercase tracking-widest py-3 border border-secondary/20 rounded-xl hover:bg-secondary/5 transition-all">
+<span class="material-symbols-outlined text-sm" data-icon="mic">mic</span>
+                                Listen to Summary
+                            </button>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+<div class="bg-surface-container-low rounded-full p-8">
+<h3 class="text-lg font-['Noto_Serif'] mb-8">Nutrient Composition</h3>
+<div class="space-y-6">
+<div class="space-y-2">
+<div class="flex justify-between items-end">
+<span class="text-sm font-bold text-gray-400">Nitrogen (N)</span>
+<span class="text-lg font-['Noto_Serif'] text-primary">62<span class="text-xs ml-1 opacity-60">ppm</span></span>
+</div>
+<div class="relative h-2 bg-surface-container-highest rounded-full">
+<div class="absolute left-[55%] right-[25%] top-0 bottom-0 bg-primary/10 rounded-full border-x border-primary/30"></div>
+<div class="absolute left-0 h-full bg-primary rounded-full w-[62%]"></div>
+</div>
+<div class="text-[9px] text-gray-500 text-right uppercase tracking-widest">Optimal: 55-75</div>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between items-end">
+<span class="text-sm font-bold text-gray-400">Phosphorus (P)</span>
+<span class="text-lg font-['Noto_Serif'] text-secondary">38<span class="text-xs ml-1 opacity-60">ppm</span></span>
+</div>
+<div class="relative h-2 bg-surface-container-highest rounded-full">
+<div class="absolute left-[40%] right-[30%] top-0 bottom-0 bg-secondary/10 rounded-full border-x border-secondary/30"></div>
+<div class="absolute left-0 h-full bg-secondary rounded-full w-[38%]"></div>
+</div>
+<div class="text-[9px] text-gray-500 text-right uppercase tracking-widest">Optimal: 40-70</div>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between items-end">
+<span class="text-sm font-bold text-gray-400">Potassium (K)</span>
+<span class="text-lg font-['Noto_Serif'] text-tertiary">145<span class="text-xs ml-1 opacity-60">ppm</span></span>
+</div>
+<div class="relative h-2 bg-surface-container-highest rounded-full">
+<div class="absolute left-[60%] right-[10%] top-0 bottom-0 bg-tertiary/10 rounded-full border-x border-tertiary/30"></div>
+<div class="absolute left-0 h-full bg-tertiary rounded-full w-[85%]"></div>
+</div>
+<div class="text-[9px] text-gray-500 text-right uppercase tracking-widest">Optimal: 120-180</div>
+</div>
+</div>
+</div>
+<div class="bg-surface-container-low rounded-full p-8 flex flex-col">
+<div class="flex justify-between items-center mb-8">
+<h3 class="text-lg font-['Noto_Serif']">Surface Temperature History</h3>
+<span class="text-xs text-gray-500 uppercase tracking-widest">Avg: 22.4°C</span>
+</div>
+<div class="grid grid-cols-5 gap-2 flex-grow">
+<div class="aspect-square bg-primary/40 rounded-sm"></div>
+<div class="aspect-square bg-primary/60 rounded-sm"></div>
+<div class="aspect-square bg-primary/20 rounded-sm"></div>
+<div class="aspect-square bg-primary/30 rounded-sm"></div>
+<div class="aspect-square bg-primary/50 rounded-sm"></div>
+<div class="aspect-square bg-primary/60 rounded-sm"></div>
+<div class="aspect-square bg-secondary/40 rounded-sm"></div>
+<div class="aspect-square bg-secondary/60 rounded-sm shadow-[0_0_10px_rgba(233,193,118,0.4)] border border-secondary/50"></div>
+<div class="aspect-square bg-primary/70 rounded-sm"></div>
+<div class="aspect-square bg-primary/40 rounded-sm"></div>
+<div class="aspect-square bg-primary/30 rounded-sm"></div>
+<div class="aspect-square bg-primary/50 rounded-sm"></div>
+<div class="aspect-square bg-primary/40 rounded-sm"></div>
+<div class="aspect-square bg-primary/20 rounded-sm"></div>
+<div class="aspect-square bg-primary/10 rounded-sm"></div>
+<div class="aspect-square bg-primary/20 rounded-sm"></div>
+<div class="aspect-square bg-primary/20 rounded-sm"></div>
+<div class="aspect-square bg-primary/30 rounded-sm"></div>
+<div class="aspect-square bg-primary/40 rounded-sm"></div>
+<div class="aspect-square bg-primary/20 rounded-sm"></div>
+<div class="aspect-square bg-primary/10 rounded-sm"></div>
+<div class="aspect-square bg-primary/30 rounded-sm"></div>
+<div class="aspect-square bg-primary/40 rounded-sm"></div>
+<div class="aspect-square bg-primary/50 rounded-sm"></div>
+<div class="aspect-square bg-primary/30 rounded-sm"></div>
+</div>
+</div>
+<div class="bg-surface-container-low rounded-full p-8">
+<h3 class="text-lg font-['Noto_Serif'] mb-8">Soil pH &amp; Salinity</h3>
+<div class="space-y-6">
+<div class="space-y-2">
+<div class="flex justify-between items-end">
+<span class="text-sm font-bold text-gray-400">Acidity (pH)</span>
+<span class="text-lg font-['Noto_Serif'] text-primary">6.8<span class="text-xs ml-1 opacity-60">pH</span></span>
+</div>
+<div class="relative h-2 bg-surface-container-highest rounded-full">
+<div class="absolute left-[60%] right-[20%] top-0 bottom-0 bg-primary/10 rounded-full border-x border-primary/30"></div>
+<div class="absolute left-0 h-full bg-primary rounded-full w-[68%]"></div>
+</div>
+<div class="text-[9px] text-gray-500 text-right uppercase tracking-widest">Optimal: 6.0-7.5</div>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between items-end">
+<span class="text-sm font-bold text-gray-400">Salinity (EC)</span>
+<span class="text-lg font-['Noto_Serif'] text-secondary">1.2<span class="text-xs ml-1 opacity-60">dS/m</span></span>
+</div>
+<div class="relative h-2 bg-surface-container-highest rounded-full">
+<div class="absolute left-[20%] right-[60%] top-0 bottom-0 bg-secondary/10 rounded-full border-x border-secondary/30"></div>
+<div class="absolute left-0 h-full bg-secondary rounded-full w-[30%]"></div>
+</div>
+<div class="text-[9px] text-gray-500 text-right uppercase tracking-widest">Optimal: &lt; 2.0</div>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between items-end">
+<span class="text-sm font-bold text-gray-400">Organic Carbon</span>
+<span class="text-lg font-['Noto_Serif'] text-tertiary">2.5<span class="text-xs ml-1 opacity-60">%</span></span>
+</div>
+<div class="relative h-2 bg-surface-container-highest rounded-full">
+<div class="absolute left-[40%] right-[40%] top-0 bottom-0 bg-tertiary/10 rounded-full border-x border-tertiary/30"></div>
+<div class="absolute left-0 h-full bg-tertiary rounded-full w-[50%]"></div>
+</div>
+<div class="text-[9px] text-gray-500 text-right uppercase tracking-widest">Optimal: &gt; 2.0</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+
+
+</body></html>
