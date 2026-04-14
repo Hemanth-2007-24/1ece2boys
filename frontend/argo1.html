@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>The Digital Agronomist | Smart Field AI</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400&amp;family=Manrope:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "tertiary-fixed": "#bdf291",
+                    "tertiary-fixed-dim": "#a2d578",
+                    "tertiary": "#a2d578",
+                    "on-secondary-fixed-variant": "#5d4201",
+                    "surface-tint": "#a1d494",
+                    "secondary": "#e9c176",
+                    "secondary-container": "#604403",
+                    "inverse-on-surface": "#2f312e",
+                    "surface-container-high": "#292b27",
+                    "on-error": "#690005",
+                    "on-secondary": "#412d00",
+                    "secondary-fixed": "#ffdea5",
+                    "surface-variant": "#333532",
+                    "on-secondary-fixed": "#261900",
+                    "on-tertiary": "#193800",
+                    "on-surface": "#e3e3de",
+                    "surface-dim": "#121411",
+                    "surface-container-highest": "#333532",
+                    "on-primary-fixed-variant": "#23501e",
+                    "on-primary-container": "#6e9f64",
+                    "primary-container": "#043405",
+                    "secondary-fixed-dim": "#e9c176",
+                    "surface-bright": "#383a36",
+                    "on-tertiary-fixed-variant": "#275000",
+                    "inverse-surface": "#e3e3de",
+                    "surface-container": "#1e201d",
+                    "surface": "#121411",
+                    "inverse-primary": "#3b6934",
+                    "primary": "#a1d494",
+                    "primary-fixed-dim": "#a1d494",
+                    "outline": "#8d928c",
+                    "on-error-container": "#ffdad6",
+                    "primary-fixed": "#bcf0ae",
+                    "on-primary-fixed": "#002201",
+                    "outline-variant": "#434843",
+                    "surface-container-lowest": "#0d0f0c",
+                    "background": "#121411",
+                    "error-container": "#93000a",
+                    "error": "#ffb4ab",
+                    "surface-container-low": "#1a1c19",
+                    "on-surface-variant": "#c3c8c1",
+                    "on-tertiary-container": "#70a04a",
+                    "on-background": "#e3e3de",
+                    "on-primary": "#0a3909",
+                    "tertiary-container": "#163200",
+                    "on-secondary-container": "#dab36a",
+                    "on-tertiary-fixed": "#0c2000"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "fontFamily": {
+                    "headline": ["Noto Serif"],
+                    "body": ["Manrope"],
+                    "label": ["Manrope"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+      body { background-color: #121411; color: #e3e3de; font-family: 'Manrope', sans-serif; }
+      .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+      .glass-card {
+        background: rgba(41, 43, 39, 0.7);
+        backdrop-filter: blur(16px);
+        border-top: 0.5px solid rgba(161, 212, 148, 0.3);
+        border-left: 0.5px solid rgba(161, 212, 148, 0.3);
+      }
+      .waveform-bar {
+        width: 4px;
+        background: #a1d494;
+        border-radius: 2px;
+        margin: 0 1px;
+      }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+<!-- TopNavBar -->
+<header class="flex justify-between items-center px-8 w-full sticky top-0 z-50 bg-[#121411] w-full h-16 border-b border-white/5">
+<div class="flex items-center gap-8">
+<span class="text-2xl font-['Noto_Serif'] font-bold text-[#e9c176]">AgroTech Smart Field Monitor</span>
+<nav class="hidden md:flex gap-6 items-center">
+<a class="text-[#a1d494] border-b-2 border-[#a1d494] pb-1 font-bold font-['Manrope'] transition-colors duration-300" href="feild.html">Field View</a>
+<a class="text-white/60 font-medium font-['Manrope'] hover:text-[#a1d494] transition-colors duration-300" href="crop.html">Crop Cycle</a>
+<a class="text-white/60 font-medium font-['Manrope'] hover:text-[#a1d494] transition-colors duration-300" href="yeild.html">Yield Insights</a>
+<a class="text-white/60 font-medium font-['Manrope'] hover:text-[#a1d494] transition-colors duration-300" href="fleet.html">Fleet</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined text-white/60 hover:text-[#a1d494] transition-colors">notifications</button>
+<button class="material-symbols-outlined text-white/60 hover:text-[#a1d494] transition-colors">settings</button>
+<img alt="Chief Agronomist Profile" class="w-8 h-8 rounded-full border border-[#a1d494]/30 object-cover" data-alt="Close-up portrait of a professional agronomist with a thoughtful expression in a modern high-tech farming environment" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDXtDbY9ktmYJCL2a9874cdx4KCKwq8We8HKcwATkBf-uXo7SpLwrcQmObiaAgifHac5SAFZwlr5yq46eM5fIM-cFSBGazkk7BXGdBjeQjhqOuPkx_-ctTRoGC8eI-L5zfYGw9xYbSZBi8tuy1pGeQgo_USBiLdjlX_z9uLjAigd9zPvU_9OT29uI75XqFq_Rlml2egRK_QnThFwk4vmDIQ3t72ryNhoUAiGNWd4GR76abmzvDg_wUvMWb5SMmuRW3POyLPBFEA3eCr"/>
+</div>
+</header>
+<div class="flex flex-1 overflow-hidden">
+<!-- SideNavBar -->
+<aside class="hidden md:flex flex-col h-full py-6 px-4 bg-[#121411]/80 backdrop-blur-xl h-screen w-64 fixed left-0 border-r border-white/5 shadow-[32px_0_32px_rgba(0,0,0,0.06)] z-40">
+<div class="mb-10 px-2">
+<h2 class="text-lg font-['Noto_Serif'] text-[#e9c176]">Precision Engine</h2>
+<p class="text-white/40 text-xs font-['Manrope']">AI Status: Optimal</p>
+</div>
+<nav class="flex flex-col gap-2 flex-grow">
+<a class="flex items-center gap-3 py-3 px-4 text-[#e9c176] font-bold border-r-2 border-[#e9c176] bg-white/5 rounded-lg transition-all duration-200" href="ai.html">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">psychology</span>
+<span class="font-['Manrope'] text-sm tracking-wide">AI Assistant</span>
+</a>
+<a class="flex items-center gap-3 py-3 px-4 text-white/40 hover:text-white/80 hover:bg-white/5 rounded-lg transition-all duration-200" href="weather.html">
+<span class="material-symbols-outlined">storm</span>
+<span class="font-['Manrope'] text-sm tracking-wide">Weather Hub</span>
+</a>
+<a class="flex items-center gap-3 py-3 px-4 text-white/40 hover:text-white/80 hover:bg-white/5 rounded-lg transition-all duration-200" href="">
+<span class="material-symbols-outlined">grass</span>
+<span class="font-['Manrope'] text-sm tracking-wide">Soil Health</span>
+</a>
+<a class="flex items-center gap-3 py-3 px-4 text-white/40 hover:text-white/80 hover:bg-white/5 rounded-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined">settings_input_component</span>
+<span class="font-['Manrope'] text-sm tracking-wide">Hardware Logs</span>
+</a>
+</nav>
+<button class="mt-4 bg-gradient-to-br from-[#a1d494] to-[#043405] text-[#0a3909] font-bold py-3 px-4 rounded-xl text-sm mb-8 transition-transform active:scale-95">
+                Analyze Harvest Data
+            </button>
+<div class="mt-auto flex flex-col gap-2 border-t border-white/5 pt-6">
+<a class="flex items-center gap-3 py-2 px-4 text-white/40 hover:text-white/80 hover:bg-white/5 rounded-lg transition-all text-xs uppercase tracking-widest" href="#">
+<span class="material-symbols-outlined text-sm">description</span>
+                    Documentation
+                </a>
+<a class="flex items-center gap-3 py-2 px-4 text-white/40 hover:text-white/80 hover:bg-white/5 rounded-lg transition-all text-xs uppercase tracking-widest" href="#">
+<span class="material-symbols-outlined text-sm">contact_support</span>
+                    Support
+                </a>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 md:ml-64 p-8 bg-surface-container-low min-h-screen">
+<div class="max-w-7xl mx-auto">
+<header class="mb-12">
+<h1 class="text-4xl md:text-5xl font-['Noto_Serif'] text-on-surface mb-2 tracking-tight">Smart Field <span class="text-secondary italic">Monitoring</span></h1>
+<div class="flex items-center gap-4 text-sm text-on-surface-variant font-['Manrope'] uppercase tracking-widest">
+<span class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+                            Live Telemetry: Active
+                        </span>
+<span class="text-outline-variant opacity-30">|</span>
+<span class="flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">location_on</span>
+                            Sector 7G: Highland Vineyard
+                        </span>
+</div>
+</header>
+<!-- Bento Grid Layout -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+<!-- Hardware Health Column (Left) -->
+<div class="md:col-span-3 space-y-6">
+<div class="glass-card p-6 rounded-xl">
+<div class="flex items-center justify-between mb-4">
+<span class="text-xs font-['Manrope'] text-outline tracking-widest uppercase">Controller</span>
+<span class="material-symbols-outlined text-primary">memory</span>
+</div>
+<h3 class="font-['Noto_Serif'] text-lg text-on-surface">Arduino Uno Rev3</h3>
+<p class="text-xs text-primary/80 mt-1 mb-4 font-['Manrope']">Firmware v2.4.1 - Online</p>
+<div class="space-y-3">
+<div class="flex justify-between text-xs">
+<span class="text-on-surface-variant">CPU Temp</span>
+<span class="text-on-surface">34.2°C</span>
+</div>
+<div class="w-full bg-surface-container-highest h-1 rounded-full overflow-hidden">
+<div class="bg-primary h-full" style="width: 42%"></div>
+</div>
+<div class="flex justify-between text-xs">
+<span class="text-on-surface-variant">SRAM Load</span>
+<span class="text-on-surface">68%</span>
+</div>
+<div class="w-full bg-surface-container-highest h-1 rounded-full overflow-hidden">
+<div class="bg-secondary h-full" style="width: 68%"></div>
+</div>
+</div>
+</div>
+<div class="glass-card p-6 rounded-xl border-l-secondary/30">
+<div class="flex items-center justify-between mb-4">
+<span class="text-xs font-['Manrope'] text-outline tracking-widest uppercase">Photosensitivity</span>
+<span class="material-symbols-outlined text-secondary">wb_sunny</span>
+</div>
+<h3 class="font-['Noto_Serif'] text-lg text-on-surface">LDR Array 04</h3>
+<div class="flex items-baseline gap-2 mt-2">
+<span class="text-3xl font-['Noto_Serif'] text-secondary">842</span>
+<span class="text-xs text-on-surface-variant font-['Manrope'] uppercase">Lux Level</span>
+</div>
+<div class="mt-4 flex items-center gap-2">
+<div class="flex-1 h-8 bg-surface-container-highest rounded flex items-end p-1 gap-1">
+<div class="flex-1 bg-secondary/40 h-[20%]"></div>
+<div class="flex-1 bg-secondary/40 h-[45%]"></div>
+<div class="flex-1 bg-secondary/60 h-[65%]"></div>
+<div class="flex-1 bg-secondary h-[85%]"></div>
+<div class="flex-1 bg-secondary h-[100%]"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- AI Assistant Visualization (Center) -->
+<div class="md:col-span-6 space-y-6">
+<div class="relative group">
+<div class="absolute -inset-0.5 bg-gradient-to-r from-primary/20 to-secondary/20 rounded-2xl blur opacity-30 group-hover:opacity-50 transition duration-1000"></div>
+<div class="relative glass-card p-8 rounded-2xl flex flex-col items-center justify-center min-h-[400px]">
+<div class="absolute top-6 left-6">
+<span class="px-3 py-1 bg-primary/10 text-primary text-[10px] uppercase tracking-widest font-bold rounded-full">Neural Engine Active</span>
+</div>
+<div class="w-48 h-48 rounded-full bg-surface-container-highest flex items-center justify-center relative mb-8">
+<div class="absolute inset-0 rounded-full border-2 border-primary/20 animate-ping"></div>
+<div class="absolute inset-4 rounded-full border border-secondary/40"></div>
+<span class="material-symbols-outlined text-6xl text-secondary" style="font-variation-settings: 'FILL' 1;">psychology</span>
+</div>
+<div class="text-center mb-8">
+<h2 class="text-2xl font-['Noto_Serif'] text-on-surface mb-2">"Soil moisture in Grid A-4 is dipping."</h2>
+<p class="text-on-surface-variant font-['Manrope'] italic">Should I trigger the irrigation sequence?</p>
+</div>
+<div class="flex items-end justify-center h-12 w-full max-w-sm mb-8">
+<div class="waveform-bar h-[20%]"></div>
+<div class="waveform-bar h-[40%]"></div>
+<div class="waveform-bar h-[80%]"></div>
+<div class="waveform-bar h-[60%]"></div>
+<div class="waveform-bar h-[90%]"></div>
+<div class="waveform-bar h-[30%]"></div>
+<div class="waveform-bar h-[100%]"></div>
+<div class="waveform-bar h-[50%]"></div>
+<div class="waveform-bar h-[70%]"></div>
+<div class="waveform-bar h-[40%]"></div>
+<div class="waveform-bar h-[20%]"></div>
+</div>
+<div class="flex gap-4">
+<button class="bg-primary text-on-primary font-bold py-2 px-8 rounded-full text-sm font-['Manrope'] hover:opacity-90 transition-opacity">Approve Irrigation</button>
+<button class="border border-outline-variant text-on-surface font-bold py-2 px-8 rounded-full text-sm font-['Manrope'] hover:bg-white/5 transition-colors">Wait 1 Hour</button>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-6">
+<div class="glass-card p-6 rounded-xl">
+<span class="material-symbols-outlined text-primary mb-2">water_drop</span>
+<h4 class="text-xs font-['Manrope'] text-outline tracking-widest uppercase">Humidity</h4>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="text-3xl font-['Noto_Serif'] text-on-surface">62%</span>
+<span class="text-primary text-xs flex items-center"><span class="material-symbols-outlined text-xs">arrow_drop_up</span>2%</span>
+</div>
+</div>
+<div class="glass-card p-6 rounded-xl">
+<span class="material-symbols-outlined text-secondary mb-2">thermostat</span>
+<h4 class="text-xs font-['Manrope'] text-outline tracking-widest uppercase">Temperature</h4>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="text-3xl font-['Noto_Serif'] text-on-surface">24.5°</span>
+<span class="text-on-error text-xs flex items-center"><span class="material-symbols-outlined text-xs">arrow_drop_down</span>1°</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Monitoring Metrics (Right) -->
+<div class="md:col-span-3 space-y-6">
+<div class="glass-card p-6 rounded-xl h-full">
+<h3 class="text-xs font-['Manrope'] text-outline tracking-widest uppercase mb-6">Substrate Metrics</h3>
+<div class="space-y-8">
+<div class="relative">
+<div class="flex justify-between items-end mb-2">
+<div>
+<p class="text-xs text-on-surface-variant font-['Manrope'] uppercase tracking-wider">Soil Moisture</p>
+<p class="text-2xl font-['Noto_Serif'] text-primary">18.4%</p>
+</div>
+<span class="text-[10px] text-on-error-container bg-error-container px-2 py-0.5 rounded uppercase font-bold">Critical</span>
+</div>
+<div class="w-full bg-surface-container-highest h-1.5 rounded-full overflow-hidden">
+<div class="bg-primary h-full" style="width: 18.4%"></div>
+</div>
+</div>
+<div class="relative">
+<div class="flex justify-between items-end mb-2">
+<div>
+<p class="text-xs text-on-surface-variant font-['Manrope'] uppercase tracking-wider">Reservoir Level</p>
+<p class="text-2xl font-['Noto_Serif'] text-on-surface">92.0%</p>
+</div>
+<span class="text-[10px] text-on-primary-container bg-primary-container px-2 py-0.5 rounded uppercase font-bold">Optimal</span>
+</div>
+<div class="w-full bg-surface-container-highest h-1.5 rounded-full overflow-hidden">
+<div class="bg-primary h-full" style="width: 92%"></div>
+</div>
+</div>
+<div class="relative">
+<div class="flex justify-between items-end mb-2">
+<div>
+<p class="text-xs text-on-surface-variant font-['Manrope'] uppercase tracking-wider">Nutrient Mix</p>
+<p class="text-2xl font-['Noto_Serif'] text-secondary">N:4-P:2-K:4</p>
+</div>
+</div>
+<div class="flex gap-1">
+<div class="h-2 flex-grow bg-secondary rounded-full"></div>
+<div class="h-2 w-12 bg-secondary/40 rounded-full"></div>
+<div class="h-2 flex-grow bg-secondary rounded-full"></div>
+</div>
+</div>
+<div class="pt-6 border-t border-white/5">
+<h4 class="text-xs font-['Manrope'] text-outline tracking-widest uppercase mb-4">Upcoming Event</h4>
+<div class="flex gap-3">
+<div class="bg-surface-container-highest p-2 rounded-lg text-center min-w-[48px]">
+<p class="text-xs font-bold font-['Manrope'] text-secondary">OCT</p>
+<p class="text-lg font-['Noto_Serif']">14</p>
+</div>
+<div>
+<p class="text-sm font-bold text-on-surface">Scheduled Harvest</p>
+<p class="text-xs text-on-surface-variant">Estimated: 12.4 Tons</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+<!-- Footer -->
+<footer class="flex justify-between items-center px-12 w-full mt-auto bg-[#121411] w-full py-8 border-t border-white/5 font-['Manrope'] text-[10px] uppercase tracking-widest">
+<div class="flex items-center gap-6">
+<span class="text-[#e9c176] font-semibold">AgroTech Smart Field Monitor Engine v4.0</span>
+<span class="text-white/30">© 2024 AgroTech Smart Field Monitor | Arduino Hardware: Online</span>
+</div>
+<nav class="flex gap-8">
+<a class="text-white/30 hover:text-[#e9c176] transition-colors" href="#">© 2024 AgroTech Smart Field Monitor | Arduino Hardware: Online</a>
+<a class="text-white/30 hover:text-[#e9c176] transition-colors" href="#">© 2024 AgroTech Smart Field Monitor | Arduino Hardware: Online</a>
+<a class="text-white/30 hover:text-[#e9c176] transition-colors" href="#">© 2024 AgroTech Smart Field Monitor | Arduino Hardware: Online</a>
+<a class="text-white/30 hover:text-[#e9c176] transition-colors" href="#">© 2024 AgroTech Smart Field Monitor | Arduino Hardware: Online</a>
+</nav>
+</footer>
+</body></html>
