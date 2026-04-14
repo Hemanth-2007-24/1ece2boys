@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Weather Intelligence Hub | Digital Agronomist</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;0,900;1,900&amp;family=Manrope:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "surface-container-highest": "#333532",
+                      "surface-container-high": "#292b27",
+                      "on-tertiary": "#193800",
+                      "on-background": "#e3e3de",
+                      "on-tertiary-fixed-variant": "#275000",
+                      "primary": "#a1d494",
+                      "error": "#ffb4ab",
+                      "on-secondary-fixed": "#261900",
+                      "on-surface-variant": "#c3c8c1",
+                      "on-secondary-container": "#dab36a",
+                      "background": "#121411",
+                      "tertiary-fixed": "#bdf291",
+                      "inverse-on-surface": "#2f312e",
+                      "outline": "#8d928c",
+                      "inverse-primary": "#3b6934",
+                      "secondary": "#e9c176",
+                      "secondary-fixed-dim": "#e9c176",
+                      "secondary-fixed": "#ffdea5",
+                      "on-surface": "#e3e3de",
+                      "secondary-container": "#604403",
+                      "surface-container-lowest": "#0d0f0c",
+                      "surface-bright": "#383a36",
+                      "on-primary-fixed-variant": "#23501e",
+                      "outline-variant": "#434843",
+                      "on-secondary": "#412d00",
+                      "on-tertiary-container": "#70a04a",
+                      "on-error": "#690005",
+                      "surface-dim": "#121411",
+                      "inverse-surface": "#e3e3de",
+                      "error-container": "#93000a",
+                      "tertiary-fixed-dim": "#a2d578",
+                      "surface": "#121411",
+                      "surface-container-low": "#1a1c19",
+                      "primary-container": "#043405",
+                      "surface-tint": "#a1d494",
+                      "surface-container": "#1e201d",
+                      "surface-variant": "#333532",
+                      "primary-fixed": "#bcf0ae",
+                      "on-primary-fixed": "#002201",
+                      "primary-fixed-dim": "#a1d494",
+                      "tertiary": "#a2d578",
+                      "tertiary-container": "#163200",
+                      "on-error-container": "#ffdad6",
+                      "on-tertiary-fixed": "#0c2000",
+                      "on-secondary-fixed-variant": "#5d4201",
+                      "on-primary": "#0a3909",
+                      "on-primary-container": "#6e9f64"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "fontFamily": {
+                      "headline": ["Noto Serif"],
+                      "body": ["Manrope"],
+                      "label": ["Manrope"]
+              }
+            },
+          },
+        }
+      </script>
+<style>
+        body { font-family: 'Manrope', sans-serif; }
+        h1, h2, h3 { font-family: 'Noto Serif', serif; }
+        .glass-card {
+            background: rgba(41, 43, 39, 0.7);
+            backdrop-filter: blur(16px);
+            border-top: 0.5px solid rgba(188, 240, 174, 0.3);
+            border-left: 0.5px solid rgba(188, 240, 174, 0.3);
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+      </style>
+</head>
+<body class="bg-background text-on-background min-h-screen">
+<!-- Sidebar Navigation -->
+<aside class="h-screen w-64 fixed left-0 top-0 overflow-y-auto bg-[#121411] flex flex-col py-6 space-y-4 z-50">
+<div class="px-6 mb-8">
+<h1 class="text-[#e9c176] font-['Noto_Serif'] font-bold text-xl">Precision Engine</h1>
+<p class="text-xs text-gray-500 font-['Manrope'] font-semibold tracking-wide uppercase">Active Monitoring</p>
+</div>
+<nav class="flex-1">
+<div class="space-y-1">
+<a class="flex items-center px-6 py-3 text-gray-500 font-['Manrope'] font-semibold text-sm tracking-wide hover:bg-[#1e201d] hover:text-[#a1d494] transition-all hover:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined mr-3">dashboard</span>
+                    Overview
+                </a>
+<a class="flex items-center px-6 py-3 text-gray-500 font-['Manrope'] font-semibold text-sm tracking-wide hover:bg-[#1e201d] hover:text-[#a1d494] transition-all hover:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined mr-3">potted_plant</span>
+                    Soil Health
+                </a>
+<a class="flex items-center px-6 py-3 text-gray-500 font-['Manrope'] font-semibold text-sm tracking-wide hover:bg-[#1e201d] hover:text-[#a1d494] transition-all hover:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined mr-3">visibility</span>
+                    Crop Monitor
+                </a>
+<a class="flex items-center px-6 py-3 text-[#a1d494] bg-[#1e201d] rounded-r-full font-['Manrope'] font-semibold text-sm tracking-wide" href="#">
+<span class="material-symbols-outlined mr-3">thunderstorm</span>
+                    Weather Intelligence
+                </a>
+<a class="flex items-center px-6 py-3 text-gray-500 font-['Manrope'] font-semibold text-sm tracking-wide hover:bg-[#1e201d] hover:text-[#a1d494] transition-all hover:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined mr-3">trending_up</span>
+                    Yield Prediction
+                </a>
+</div>
+</nav>
+<div class="px-6 mt-auto space-y-4">
+<button class="w-full py-3 px-4 bg-gradient-to-br from-primary to-primary-container text-on-primary rounded-xl font-bold text-sm tracking-tight transition-all active:opacity-80">
+                New Analysis
+            </button>
+<div class="pt-4 border-t border-outline-variant/15 space-y-1">
+<a class="flex items-center text-gray-500 font-['Manrope'] font-semibold text-xs tracking-wide py-2 hover:text-[#a1d494]" href="#">
+<span class="material-symbols-outlined text-sm mr-2">help</span>
+                    Support
+                </a>
+<a class="flex items-center text-gray-500 font-['Manrope'] font-semibold text-xs tracking-wide py-2 hover:text-[#a1d494]" href="#">
+<span class="material-symbols-outlined text-sm mr-2">history</span>
+                    Archive
+                </a>
+</div>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="ml-64 min-h-screen">
+<!-- Top Bar -->
+<header class="w-full sticky top-0 z-40 bg-[#121411] flex justify-between items-center px-8 h-16">
+<div class="flex items-center gap-8">
+<span class="text-[#a1d494] font-['Noto_Serif'] font-black italic tracking-tighter text-lg">Digital Agronomist</span>
+<nav class="hidden md:flex gap-6">
+<a class="text-gray-400 font-['Manrope'] text-sm font-semibold hover:text-[#a1d494] transition-colors duration-300" href="#">Dashboard</a>
+<a class="text-gray-400 font-['Manrope'] text-sm font-semibold hover:text-[#a1d494] transition-colors duration-300" href="#">Analytics</a>
+<a class="text-[#a1d494] border-b-2 border-[#a1d494] pb-1 font-['Noto_Serif'] font-bold text-sm tracking-tight" href="#">Forecasts</a>
+<a class="text-gray-400 font-['Manrope'] text-sm font-semibold hover:text-[#a1d494] transition-colors duration-300" href="#">Fields</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative">
+<span class="material-symbols-outlined text-gray-400 cursor-pointer hover:text-[#a1d494]">notifications</span>
+<span class="absolute top-0 right-0 w-2 h-2 bg-secondary rounded-full"></span>
+</div>
+<span class="material-symbols-outlined text-gray-400 cursor-pointer hover:text-[#a1d494]">settings</span>
+<img alt="User profile avatar" class="w-8 h-8 rounded-full border border-primary/20" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDk7JaJnt2DlgP4QYdxIPP80rMemS_S6PWYOdd0cFmFOm8Ce75UWBiz5nyzXCh_CzyzUHTGFRtw94NyM4dsOvZ8-0yxmyCmxr4UDboaRVyv1oL0Izvd5HsH3oD3MjGxEv9iN9Z_FQNR3kCz5QP4BJowfdROL7tTOkxcfKE8uPqZZq8KV6bxvPV3PzotBIUIC3Wf8ZmJ1gAki_Bh5DCiR9SneTEVcIVfc1dWuAM53nGjZJvyizPwm1Zk9o3z8ql5WLBAER3h2pQfKEbw"/>
+</div>
+</header>
+<div class="p-8 max-w-7xl mx-auto">
+<!-- Header Section -->
+<div class="mb-10 flex justify-between items-end">
+<div>
+<h2 class="text-4xl font-black text-on-surface mb-2">Weather Intelligence Hub</h2>
+<p class="text-on-surface-variant font-body">Field Monitor: Arable West-4 // Real-time environmental analysis</p>
+</div>
+<div class="flex gap-3">
+<div class="bg-surface-container px-4 py-2 rounded-xl flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-sm">location_on</span>
+<span class="text-sm font-semibold font-body">Vijayawada, AP</span>
+</div>
+<div class="bg-surface-container px-4 py-2 rounded-xl flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-sm">schedule</span>
+<span class="text-sm font-semibold font-body">Last synced: 2m ago</span>
+</div>
+</div>
+</div>
+<!-- Bento Grid Layout -->
+<div class="grid grid-cols-12 gap-6">
+<!-- Talking AI Insight Card (Hero Position) -->
+<div class="col-span-12 lg:col-span-8 glass-card rounded-xl p-8 relative overflow-hidden flex flex-col justify-center min-h-[240px]">
+<div class="absolute top-0 right-0 p-4">
+<span class="px-3 py-1 bg-secondary/10 text-secondary text-[10px] uppercase font-bold tracking-widest rounded-full border border-secondary/20">AI Advisory</span>
+</div>
+<div class="flex items-start gap-6">
+<div class="w-16 h-16 rounded-full bg-gradient-to-tr from-primary to-primary-container flex items-center justify-center flex-shrink-0 shadow-[0_0_20px_rgba(161,212,148,0.3)]">
+<span class="material-symbols-outlined text-white text-3xl">psychology</span>
+</div>
+<div>
+<h3 class="text-2xl font-bold mb-3 text-secondary">Talking AI Summary</h3>
+<p class="text-lg text-on-surface leading-relaxed font-body">
+                                "The incoming low-pressure system will peak tomorrow at 04:00. Expect a <span class="text-primary font-bold">14% increase</span> in soil moisture levels. Recommend pausing scheduled irrigation for the North sector to prevent root-zone saturation. Nitrogen leaching risk is currently low, but monitor closely if precipitation exceeds 12mm."
+                            </p>
+</div>
+</div>
+</div>
+<!-- Forecast Card -->
+<div class="col-span-12 lg:col-span-4 glass-card rounded-xl overflow-hidden flex flex-col">
+<div class="relative h-32 w-full">
+<img class="w-full h-full object-cover" data-alt="dramatic stormy sky over vast lush green agricultural fields with dark clouds and scattered sunbeams" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCPhQv0SfyulpA-zWaCUTc8at4z0fhSXN_oXgJ6wYdzRRB3HwJn542eBgnRMLYqWLTDsKaUfK2zRqu1yxIkLY0nQGv1Hkf9esgt_Y_yNQYbzgOAzL368o5HWQPSt3m5SKmfxLmCVb5LEsem8j92zVzNGUvEoGtoUx8G_lfsF89za2tPSj51Ggh6ZFnLaV3Ug9KbnWQppWa0vYZ9TXGKV_h3iF_jyJk_4fJOy1X6QO2qZkp8bTvnvb80O2VMEdsJ0u1zUXVNoh6R0LPb"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-high to-transparent"></div>
+<div class="absolute bottom-4 left-6">
+<span class="text-4xl font-headline font-black">24°C</span>
+<span class="text-sm font-body ml-2 opacity-80">Mostly Cloudy</span>
+</div>
+</div>
+<div class="p-6 flex-1 flex flex-col justify-between">
+<div class="space-y-4">
+<div class="flex justify-between items-center">
+<span class="text-sm font-body text-on-surface-variant">Humidity</span>
+<span class="text-sm font-bold">62%</span>
+</div>
+<div class="flex justify-between items-center">
+<span class="text-sm font-body text-on-surface-variant">UV Index</span>
+<span class="text-sm font-bold text-secondary">4 Moderate</span>
+</div>
+<div class="flex justify-between items-center">
+<span class="text-sm font-body text-on-surface-variant">Dew Point</span>
+<span class="text-sm font-bold">16°C</span>
+</div>
+</div>
+<div class="mt-6 flex justify-between pt-6 border-t border-outline-variant/15">
+<div class="text-center">
+<p class="text-[10px] uppercase font-bold text-on-surface-variant mb-1">Tue</p>
+<span class="material-symbols-outlined text-primary mb-1">wb_sunny</span>
+<p class="text-sm font-bold">28°</p>
+</div>
+<div class="text-center">
+<p class="text-[10px] uppercase font-bold text-on-surface-variant mb-1">Wed</p>
+<span class="material-symbols-outlined text-secondary mb-1">cloud</span>
+<p class="text-sm font-bold">22°</p>
+</div>
+<div class="text-center">
+<p class="text-[10px] uppercase font-bold text-on-surface-variant mb-1">Thu</p>
+<span class="material-symbols-outlined text-primary mb-1">rainy</span>
+<p class="text-sm font-bold">19°</p>
+</div>
+<div class="text-center">
+<p class="text-[10px] uppercase font-bold text-on-surface-variant mb-1">Fri</p>
+<span class="material-symbols-outlined text-primary mb-1">partly_cloudy_day</span>
+<p class="text-sm font-bold">25°</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Temperature Area Chart Section -->
+<div class="col-span-12 lg:col-span-8 bg-surface-container rounded-xl p-8">
+<div class="flex justify-between items-center mb-8">
+<div>
+<h3 class="text-xl font-bold">Temperature Trends</h3>
+<p class="text-sm text-on-surface-variant font-body">24-hour micro-climate projection</p>
+</div>
+<div class="flex gap-2">
+<span class="w-3 h-3 rounded-full bg-primary"></span>
+<span class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">Surface Temp</span>
+</div>
+</div>
+<div class="h-64 flex items-end justify-between gap-1 relative pt-4">
+<!-- Simulated Area Chart -->
+<div class="absolute inset-x-0 bottom-0 h-full flex items-end">
+<svg class="w-full h-48" preserveaspectratio="none" viewbox="0 0 1000 100">
+<defs>
+<lineargradient id="chartGradient" x1="0%" x2="0%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#a1d494" stop-opacity="0.3"></stop>
+<stop offset="100%" stop-color="#a1d494" stop-opacity="0"></stop>
+</lineargradient>
+</defs>
+<path d="M0,80 Q100,70 200,90 T400,60 T600,40 T800,70 T1000,50 L1000,100 L0,100 Z" fill="url(#chartGradient)"></path>
+<path d="M0,80 Q100,70 200,90 T400,60 T600,40 T800,70 T1000,50" fill="none" stroke="#a1d494" stroke-width="3"></path>
+</svg>
+</div>
+<div class="flex-1 flex flex-col justify-end items-center group relative z-10">
+<span class="text-[10px] text-on-surface-variant mb-1">00:00</span>
+</div>
+<div class="flex-1 flex flex-col justify-end items-center group relative z-10">
+<span class="text-[10px] text-on-surface-variant mb-1">04:00</span>
+</div>
+<div class="flex-1 flex flex-col justify-end items-center group relative z-10">
+<span class="text-[10px] text-on-surface-variant mb-1">08:00</span>
+</div>
+<div class="flex-1 flex flex-col justify-end items-center group relative z-10">
+<span class="text-[10px] text-on-surface-variant mb-1 font-bold text-primary">12:00</span>
+</div>
+<div class="flex-1 flex flex-col justify-end items-center group relative z-10">
+<span class="text-[10px] text-on-surface-variant mb-1">16:00</span>
+</div>
+<div class="flex-1 flex flex-col justify-end items-center group relative z-10">
+<span class="text-[10px] text-on-surface-variant mb-1">20:00</span>
+</div>
+<div class="flex-1 flex flex-col justify-end items-center group relative z-10">
+<span class="text-[10px] text-on-surface-variant mb-1">23:59</span>
+</div>
+</div>
+</div>
+<!-- Precipitation Bar Chart -->
+<div class="col-span-12 lg:col-span-4 bg-surface-container rounded-xl p-8 flex flex-col">
+<div class="mb-6">
+<h3 class="text-xl font-bold">Precipitation Prob.</h3>
+<p class="text-sm text-on-surface-variant font-body">Next 8 hours (%)</p>
+</div>
+<div class="flex-1 flex items-end justify-between gap-4 h-48">
+<div class="w-full flex flex-col items-center gap-2 group">
+<div class="w-full bg-primary/10 rounded-t-lg transition-all h-[10%] group-hover:bg-primary/30"></div>
+<span class="text-[9px] font-bold text-on-surface-variant">1H</span>
+</div>
+<div class="w-full flex flex-col items-center gap-2 group">
+<div class="w-full bg-primary/10 rounded-t-lg transition-all h-[15%] group-hover:bg-primary/30"></div>
+<span class="text-[9px] font-bold text-on-surface-variant">2H</span>
+</div>
+<div class="w-full flex flex-col items-center gap-2 group">
+<div class="w-full bg-secondary rounded-t-lg transition-all h-[85%]"></div>
+<span class="text-[9px] font-bold text-secondary">3H</span>
+</div>
+<div class="w-full flex flex-col items-center gap-2 group">
+<div class="w-full bg-primary rounded-t-lg transition-all h-[60%]"></div>
+<span class="text-[9px] font-bold text-on-surface-variant">4H</span>
+</div>
+<div class="w-full flex flex-col items-center gap-2 group">
+<div class="w-full bg-primary/40 rounded-t-lg transition-all h-[40%]"></div>
+<span class="text-[9px] font-bold text-on-surface-variant">5H</span>
+</div>
+<div class="w-full flex flex-col items-center gap-2 group">
+<div class="w-full bg-primary/10 rounded-t-lg transition-all h-[20%]"></div>
+<span class="text-[9px] font-bold text-on-surface-variant">6H</span>
+</div>
+</div>
+<div class="mt-6 p-4 rounded-lg bg-surface-container-high flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary">water_drop</span>
+<span class="text-xs font-bold font-body uppercase">Expected Total</span>
+</div>
+<span class="text-lg font-headline font-black text-secondary">12.4mm</span>
+</div>
+</div>
+<!-- Wind Speed Gauge / Component -->
+<div class="col-span-12 md:col-span-6 glass-card rounded-xl p-8">
+<div class="flex justify-between items-start mb-10">
+<div>
+<h3 class="text-xl font-bold">Wind Velocity</h3>
+<p class="text-sm text-on-surface-variant font-body">Current conditions &amp; gusts</p>
+</div>
+<span class="material-symbols-outlined text-primary text-3xl">air</span>
+</div>
+<div class="flex items-center gap-12">
+<div class="relative w-40 h-40 flex items-center justify-center">
+<!-- Circular Gauge Simulation -->
+<svg class="w-full h-full -rotate-90">
+<circle class="text-surface-container-highest" cx="80" cy="80" fill="transparent" r="70" stroke="currentColor" stroke-width="8"></circle>
+<circle class="text-primary" cx="80" cy="80" fill="transparent" r="70" stroke="currentColor" stroke-dasharray="440" stroke-dashoffset="110" stroke-width="8"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="text-3xl font-black font-headline">18</span>
+<span class="text-[10px] uppercase font-bold tracking-widest text-on-surface-variant">km/h</span>
+</div>
+</div>
+<div class="space-y-6 flex-1">
+<div>
+<div class="flex justify-between mb-2">
+<span class="text-xs font-bold uppercase tracking-widest text-on-surface-variant">Direction</span>
+<span class="text-xs font-bold">NW 310°</span>
+</div>
+<div class="h-1 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-secondary w-[75%]"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between mb-2">
+<span class="text-xs font-bold uppercase tracking-widest text-on-surface-variant">Max Gusts</span>
+<span class="text-xs font-bold">24 km/h</span>
+</div>
+<div class="h-1 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-primary w-[45%]"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Localized Map / Location Details -->
+<div class="col-span-12md:col-span-6 glass-card rounded-xl p-8 flex flex-col">
+<div class="flex justify-between items-start mb-4">
+<div>
+<h3 class="text-xl font-bold">Micro-Climate Zone</h3>
+<p class="text-sm text-on-surface-variant font-body">Arable West-4 Sensor Network</p>
+</div>
+<span class="material-symbols-outlined text-secondary text-3xl">map</span>
+</div>
+<div class="flex-1 rounded-lg overflow-hidden relative border border-outline-variant/20">
+<img alt="Satellite map view of agricultural fields with sensor network overlay" class="w-full h-full object-cover grayscale opacity-50" data-alt="detailed satellite view of patchwork farm fields with a digital overlay of data points" src="https://images.unsplash.com/photo-1560493676-04071c5f467b?auto=format&amp;fit=crop&amp;q=80"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface/80 to-transparent flex items-end justify-between p-4">
+<div class="text-xs">
+<p class="font-bold text-on-surface">Status: All Systems Nominal</p>
+<p class="text-on-surface-variant">24 Active Probes</p>
+</div>
+<button class="px-4 py-2 rounded-lg bg-surface-container/80 backdrop-blur-sm text-on-surface text-xs font-bold hover:bg-surface-bright transition-colors uppercase tracking-widest">
+                    Live View
+                </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+
+
+</body></html>
