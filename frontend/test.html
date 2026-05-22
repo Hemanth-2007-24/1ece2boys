@@ -1,94 +1,143 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>I-ECE2-BOYS - Smart Field Monitor</title>
-  <link rel="stylesheet" href="style1.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600&display=swap" rel="stylesheet"/>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>P2P Frontend-Only Chat</title>
+    <!-- Import PeerJS Library from CDN -->
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f9; display: flex; justify-content: center; padding: 20px; }
+        .chat-container { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
+        h2 { text-align: center; margin-top: 0; }
+        .section { margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid #ddd; }
+        .my-id-box { background: #e9ecef; padding: 10px; border-radius: 5px; font-family: monospace; font-size: 14px; text-align: center; word-break: break-all; }
+        input[type="text"] { width: calc(100% - 22px); padding: 10px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 4px; }
+        button { width: 100%; padding: 10px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        button:hover { background: #0056b3; }
+        button:disabled { background: #cccccc; cursor: not-allowed; }
+        #chat-box { height: 200px; border: 1px solid #ccc; border-radius: 4px; padding: 10px; overflow-y: auto; background: #fafafa; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
+        .message { padding: 8px; border-radius: 5px; max-width: 80%; word-wrap: break-word; }
+        .message.me { background: #007bff; color: white; align-self: flex-end; }
+        .message.them { background: #e0e0e0; color: black; align-self: flex-start; }
+        .message.system { background: #ffeb3b; color: #333; align-self: center; font-size: 12px; text-align: center; width: 100%; }
+    </style>
 </head>
 <body>
 
-  <!-- NAVBAR -->
-  <nav class="navbar">
-    <div class="logo">🌾I-ECE2-Boys </div>
-    <div class="nav-links">
-      <a href="#features"></a>
-      <button class="btn-outline" onclick="showModal('login')">Login</button>
-      <button class="btn-primary" onclick="showModal('signup')">Sign Up</button>
-    </div>
-  </nav>
+<div class="chat-container">
+    <h2>P2P Chat</h2>
 
-  <!-- HERO -->
-  <section class="hero">
-    <div class="hex-grid"></div>
-    <div class="hero-content">
-      <h1>Smart Farming<br/><span class="glow">Starts Here</span></h1>
-      <p>Monitor your fields in real-time. Control pumps remotely. Connect your Arduino Uno.</p>
-      <button class="btn-primary large" onclick="showModal('signup')">Get Started Free</button>
+    <!-- Section 1: Your ID -->
+    <div class="section">
+        <p style="margin: 0 0 5px 0; font-size: 14px;">Your P2P ID (Share this with your friend):</p>
+        <div class="my-id-box" id="my-id">Generating ID...</div>
     </div>
-    <div class="cards-3d">
-      <div class="card float-1">☀️ Sunlight<br/><strong>87%</strong></div>
-      <div class="card float-2">💧 Moisture<br/><strong>62%</strong></div>
-      <div class="card float-3">⚙️ Pump<br/><strong>ON</strong></div>
+
+    <!-- Section 2: Connect to a Friend -->
+    <div class="section">
+        <input type="text" id="friend-id-input" placeholder="Paste friend's ID here...">
+        <button id="connect-btn">Connect</button>
     </div>
-  </section>
 
-  <!-- FEATURES -->
-  <section class="features" id="features">
-    <h2>What our project Does</h2>
-    <div class="feature-grid">
-      <div class="feature-card">
-        <div class="icon">☀️</div>
-        <h3>Sunlight Tracking</h3>
-        <p>Real-time light intensity from your field sensor, updated every second.</p>
-      </div>
-      <div class="feature-card">
-        <div class="icon">💧</div>
-        <h3>Water Management</h3>
-        <p>Monitor soil moisture levels and automate irrigation triggers.</p>
-      </div>
-      <div class="feature-card">
-        <div class="icon">⚙️</div>
-        <h3>Pump Control</h3>
-        <p>Toggle your water pump on/off directly from the dashboard.</p>
-      </div>
-      <div class="feature-card">
-        <div class="icon">📡</div>
-        <h3>Arduino Uno Integration</h3>
-        <p>Connect your Arduino via USB Serial. No cloud middleman needed.</p>
-      </div>
+    <!-- Section 3: The Chat Box -->
+    <div id="chat-box"></div>
+
+    <!-- Section 4: Send Messages -->
+    <div>
+        <input type="text" id="message-input" placeholder="Type a message..." disabled>
+        <button id="send-btn" disabled>Send Message</button>
     </div>
-  </section>
- 
+</div>
 
-  <!-- FOOTER -->
-  <footer>
-    <p> · Built for Farmers · Powered by Arduino </p>
-  </footer>
+<script>
+    // 1. Initialize PeerJS (Connects to their free public signaling server)
+    const peer = new Peer();
+    let currentConnection = null;
 
-  <!-- MODAL -->
-  <div class="modal-overlay" id="modal-overlay" onclick="closeModal()">
-    <div class="modal" onclick="event.stopPropagation()">
-      <button class="modal-close" onclick="closeModal()">✕</button>
-      <div id="modal-login">
-        <h2>Login</h2>
-        <input type="email" placeholder="Email" />
-        <input type="password" placeholder="Password" />
-        <button class="btn-primary">Login</button>
-        <p>No account? <a href="#" onclick="showModal('signup')">Sign Up</a></p>
-      </div>
-      <div id="modal-signup" style="display:none">
-        <h2>Sign Up</h2>
-        <input type="text" placeholder="Full Name" />
-        <input type="email" placeholder="Email" />
-        <input type="password" placeholder="Password" />
-        <button class="btn-primary">Create Account</button>
-        <p>Have an account? <a href="#" onclick="showModal('login')">Login</a></p>
-      </div>
-    </div>
-  </div>
+    // DOM Elements
+    const myIdDisplay = document.getElementById('my-id');
+    const friendIdInput = document.getElementById('friend-id-input');
+    const connectBtn = document.getElementById('connect-btn');
+    const chatBox = document.getElementById('chat-box');
+    const messageInput = document.getElementById('message-input');
+    const sendBtn = document.getElementById('send-btn');
 
-  <script src="script1.js"></script>
+    // 2. When PeerJS successfully assigns you an ID, display it
+    peer.on('open', (id) => {
+        myIdDisplay.innerText = id;
+        addMessage('System', 'Awaiting connection...', 'system');
+    });
+
+    // 3. Handle INCOMING connections (when a friend connects to you)
+    peer.on('connection', (connection) => {
+        currentConnection = connection;
+        setupConnectionEvents(currentConnection);
+    });
+
+    // 4. Handle OUTGOING connections (when you click connect)
+    connectBtn.addEventListener('click', () => {
+        const friendId = friendIdInput.value.trim();
+        if (!friendId) return alert("Please enter an ID");
+        
+        addMessage('System', 'Connecting...', 'system');
+        currentConnection = peer.connect(friendId);
+        setupConnectionEvents(currentConnection);
+    });
+
+    // 5. Shared logic for both incoming and outgoing connections
+    function setupConnectionEvents(connection) {
+        // When the connection is successfully opened
+        connection.on('open', () => {
+            addMessage('System', 'Connected successfully!', 'system');
+            
+            // Enable the chat inputs
+            messageInput.disabled = false;
+            sendBtn.disabled = false;
+            friendIdInput.disabled = true;
+            connectBtn.disabled = true;
+        });
+
+        // When data (a message) is received from the friend
+        connection.on('data', (data) => {
+            addMessage('Friend', data, 'them');
+        });
+
+        // When the connection closes
+        connection.on('close', () => {
+            addMessage('System', 'Connection closed.', 'system');
+            messageInput.disabled = true;
+            sendBtn.disabled = true;
+        });
+    }
+
+    // 6. Handle sending messages
+    sendBtn.addEventListener('click', sendMessage);
+    messageInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') sendMessage();
+    });
+
+    function sendMessage() {
+        const text = messageInput.value.trim();
+        if (!text || !currentConnection || !currentConnection.open) return;
+
+        // Send data directly to the peer
+        currentConnection.send(text);
+        
+        // Show it on our own screen
+        addMessage('Me', text, 'me');
+        messageInput.value = ''; // clear input
+    }
+
+    // 7. Utility function to render messages in the UI
+    function addMessage(sender, text, type) {
+        const msgDiv = document.createElement('div');
+        msgDiv.classList.add('message', type);
+        msgDiv.innerText = text;
+        chatBox.appendChild(msgDiv);
+        chatBox.scrollTop = chatBox.scrollHeight; // Auto-scroll to bottom
+    }
+</script>
+
 </body>
 </html>
